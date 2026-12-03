@@ -21,7 +21,7 @@ All public times are seconds from the beginning of the target recording. Uploadi
 | `id`, `duration`, `roster` | Input key, decoded target duration and aliases eligible in this recording. |
 | `words[]` | Spoken text, start, end, local ASR channel and analysis window. The pair of window and channel identifies a local diarization stream. |
 | `diarization[]` | Activity intervals. More than one channel may be active at the same time. |
-| `turns[]` | Turn times, half-open word indices, general caption, caption status, speaker decision and sentence segments. A pause exceeding two seconds starts a new turn. |
+| `turns[]` | Turn times, the exact list of word indices and their bounding half-open range, general caption, caption status, speaker decision and sentence segments. Words from simultaneous speakers stay in separate streams. A pause exceeding two seconds or at least 350 ms of uninterrupted other-speaker-only activity in the gap starts a new turn. |
 | `turns[].speaker` | Assigned alias or recording-local anonymous label, acceptance flag, score, optional runner-up margin and exact verification crop. The score units depend on the backend. |
 | `turns[].segments[]` | Sentence boundaries, word indices, short direction and status. An unmergeable short segment keeps its words and has a null direction. |
 | `events[]` | Burst start/end, MOSS context bounds, short caption and zero-based turn index or null for ambiguous/unattributed events. |

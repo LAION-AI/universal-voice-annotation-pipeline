@@ -35,7 +35,8 @@ def join(row, out):
         for seg in turn["segments"]:
             if seg["caption"]:
                 inline.append((seg["start"], 0, f"[SEGMENT CAPTION: {seg['caption']}]"))
-        for word in asr["words"][turn["first"] : turn["stop"]]:
+        for index in turn["word_indices"]:
+            word = asr["words"][index]
             inline.append((word["start"], 2, word["text"]))
         inline.extend((e["start"], 1, burst(e)) for e in events if e["turn"] == i)
         parts.append(
