@@ -30,3 +30,25 @@ Three distinct AMI targets (65.0 seconds total) were passed to the base transcri
 | Humaneness Ears Medium | 6.83 s | 0.37 s | 176.39 | 0.79 GiB |
 
 Each processing time includes saving that stage's outputs. The pilot excludes speaker verification, MOSS captions and final assembly. An end-to-end cold run includes those stages and model loading. [ASR timing receipt](measurements/pilot/asr.json) · [Burst-detector timing receipt](measurements/pilot/ears.json)
+
+## Complete GPU runs
+
+Both settings processed the six manifest rows from scratch on separate NVIDIA GH200 120 GB GPUs on the same node. The jobs ran concurrently and shared host storage and CPU resources. Each setting used one GPU, the same pretrained weights, the reconstructed four-branch QMF verifier, the same input order, a recording group of three and a padded-audio budget of 100 seconds. The wall clock starts inside the coordinator before spawning the first worker and stops after the final predictions are assembled. Both measurements include model initialization. One run per setting gives a direct observation of this workload; it cannot establish a stable speed advantage for all deployments.
+
+| Batch cap | Wall seconds | Audio hours per wall hour | Real-time factor | Measurements |
+| ---: | ---: | ---: | ---: | --- |
+| 1 | 746.92 | 0.174 | 5.746 | [Run](measurements/batch-1/run.json) · [Stage receipts](measurements/batch-1) |
+| 4 | 466.92 | 0.278 | 3.592 | [Run](measurements/batch-4/run.json) · [Stage receipts](measurements/batch-4) |
+
+All times below are seconds. Each group contains the same 65 seconds of input across three rows. The second group reuses each model in memory. Per-stage wall includes startup and teardown beyond the initialization and processing columns.
+
+| Batch cap | Stage | Stage wall | Model load | First group | Second group | Peak PyTorch GiB |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | asr | 128.08 | 73.37 | 24.15 | 23.43 | 61.93 |
+| 1 | ears | 10.79 | 4.76 | 0.60 | 0.13 | 0.66 |
+| 1 | speakers | 42.93 | 5.55 | 19.38 | 12.39 | 2.29 |
+| 1 | captions | 565.10 | 25.86 | 277.55 | 256.57 | 19.08 |
+| 4 | asr | 113.00 | 73.61 | 16.87 | 16.27 | 62.41 |
+| 4 | ears | 16.76 | 10.00 | 0.51 | 0.09 | 0.79 |
+| 4 | speakers | 46.93 | 9.53 | 19.43 | 12.41 | 2.29 |
+| 4 | captions | 290.22 | 28.51 | 127.64 | 125.46 | 19.57 |
