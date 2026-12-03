@@ -1,0 +1,21 @@
+{
+  "stage": "speakers",
+  "recordings": 6,
+  "load_seconds": 9.533531937049702,
+  "groups": [
+    {
+      "records": 3,
+      "seconds": 19.42846169695258
+    },
+    {
+      "records": 3,
+      "seconds": 12.410214944044128
+    }
+  ],
+  "stage_seconds": 41.37225465592928,
+  "gpu": "NVIDIA GH200 120GB",
+  "peak_allocated_gib": 2.286341667175293,
+  "torch": "2.9.1+cu128",
+  "batch": 4,
+  "batch_seconds": 100.0
+}

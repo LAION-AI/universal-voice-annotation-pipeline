@@ -1,0 +1,58 @@
+{
+  "cosine": {
+    "threshold": 0.36000000000000004,
+    "margin": 0.0,
+    "selection": {
+      "known_correct": 153,
+      "known": 183,
+      "outsiders_correctly_rejected": 66,
+      "outsiders": 66,
+      "wrong_enrolled_name": 0,
+      "outside_false_names": 0
+    },
+    "test": {
+      "known_correct": 703,
+      "known": 807,
+      "outsiders_correctly_rejected": 330,
+      "outsiders": 333,
+      "wrong_enrolled_name": 0,
+      "outside_false_names": 3
+    },
+    "balanced_reference_test": {
+      "known_correct": 753,
+      "known": 807,
+      "outsiders_correctly_rejected": 308,
+      "outsiders": 333,
+      "wrong_enrolled_name": 3,
+      "outside_false_names": 25
+    }
+  },
+  "qmf": {
+    "threshold": -0.75,
+    "margin": 0.1,
+    "selection": {
+      "known_correct": 177,
+      "known": 183,
+      "outsiders_correctly_rejected": 65,
+      "outsiders": 66,
+      "wrong_enrolled_name": 1,
+      "outside_false_names": 1
+    },
+    "test": {
+      "known_correct": 787,
+      "known": 807,
+      "outsiders_correctly_rejected": 279,
+      "outsiders": 333,
+      "wrong_enrolled_name": 3,
+      "outside_false_names": 54
+    },
+    "balanced_reference_test": {
+      "known_correct": 766,
+      "known": 807,
+      "outsiders_correctly_rejected": 316,
+      "outsiders": 333,
+      "wrong_enrolled_name": 2,
+      "outside_false_names": 17
+    }
+  }
+}

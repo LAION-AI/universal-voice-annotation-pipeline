@@ -1,0 +1,21 @@
+{
+  "stage": "asr",
+  "recordings": 6,
+  "load_seconds": 73.61412527086213,
+  "groups": [
+    {
+      "records": 3,
+      "seconds": 16.874892175896093
+    },
+    {
+      "records": 3,
+      "seconds": 16.26737563405186
+    }
+  ],
+  "stage_seconds": 106.75644245697185,
+  "gpu": "NVIDIA GH200 120GB",
+  "peak_allocated_gib": 62.405471324920654,
+  "torch": "2.9.1+cu128",
+  "batch": 4,
+  "batch_seconds": 100.0
+}

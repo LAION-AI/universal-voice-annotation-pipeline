@@ -1,0 +1,17 @@
+{
+  "recordings": 6,
+  "audio_seconds": 130.0,
+  "gpus": 1,
+  "wall_seconds": 466.92182047409005,
+  "stage_wall_seconds": {
+    "asr": 113.00133251911029,
+    "ears": 16.75542230112478,
+    "speakers": 46.93172655813396,
+    "captions": 290.21917685191147
+  },
+  "turns": 50,
+  "bursts": 28,
+  "resumed": false,
+  "audio_hours_per_wall_hour": 0.2784192006019428,
+  "real_time_factor": 3.5917063113391543
+}

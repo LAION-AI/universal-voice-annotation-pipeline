@@ -1,0 +1,190 @@
+{
+  "counts": {
+    "enrolled_correct": 2,
+    "ambiguous_manual_activity": 18,
+    "outsider_rejected": 5
+  },
+  "turns": {
+    "meeting-2": [
+      {
+        "start": 0.0,
+        "end": 3.76,
+        "dominant_reference": "Guest-B",
+        "prediction": "Guest-B",
+        "outcome": "enrolled_correct"
+      },
+      {
+        "start": 5.12,
+        "end": 6.54,
+        "dominant_reference": null,
+        "prediction": "Guest-B",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 9.09,
+        "end": 12.48,
+        "dominant_reference": null,
+        "prediction": "Unknown 1",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 9.85,
+        "end": 10.41,
+        "dominant_reference": null,
+        "prediction": "Unknown 2",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 14.24,
+        "end": 14.65,
+        "dominant_reference": null,
+        "prediction": "Unknown 3",
+        "outcome": "ambiguous_manual_activity"
+      }
+    ],
+    "meeting-3": [
+      {
+        "start": 0.34,
+        "end": 2.9,
+        "dominant_reference": "Guest-D",
+        "prediction": "Unknown 1",
+        "outcome": "outsider_rejected"
+      },
+      {
+        "start": 0.83,
+        "end": 1.26,
+        "dominant_reference": null,
+        "prediction": "Unknown 2",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 2.68,
+        "end": 3.68,
+        "dominant_reference": null,
+        "prediction": "Unknown 3",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 4.95,
+        "end": 17.17,
+        "dominant_reference": "Guest-B",
+        "prediction": "Guest-B",
+        "outcome": "enrolled_correct"
+      },
+      {
+        "start": 17.37,
+        "end": 17.91,
+        "dominant_reference": null,
+        "prediction": "Unknown 4",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 17.95,
+        "end": 21.0,
+        "dominant_reference": null,
+        "prediction": "Guest-B",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 20.83,
+        "end": 21.0,
+        "dominant_reference": null,
+        "prediction": "Unknown 5",
+        "outcome": "ambiguous_manual_activity"
+      }
+    ],
+    "meeting-4": [
+      {
+        "start": 0.08,
+        "end": 1.24,
+        "dominant_reference": null,
+        "prediction": "Unknown 3",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 1.12,
+        "end": 6.67,
+        "dominant_reference": null,
+        "prediction": "Unknown 4",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 3.92,
+        "end": 4.72,
+        "dominant_reference": null,
+        "prediction": "Unknown 5",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 6.54,
+        "end": 11.74,
+        "dominant_reference": null,
+        "prediction": "Unknown 1",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 7.03,
+        "end": 7.24,
+        "dominant_reference": null,
+        "prediction": "Unknown 6",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 7.44,
+        "end": 9.75,
+        "dominant_reference": null,
+        "prediction": "Unknown 7",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 11.74,
+        "end": 17.51,
+        "dominant_reference": null,
+        "prediction": "Unknown 2",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 13.44,
+        "end": 14.4,
+        "dominant_reference": "Guest-C",
+        "prediction": "Unknown 8",
+        "outcome": "outsider_rejected"
+      },
+      {
+        "start": 15.93,
+        "end": 17.26,
+        "dominant_reference": null,
+        "prediction": "Unknown 9",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 21.44,
+        "end": 24.13,
+        "dominant_reference": "Guest-C",
+        "prediction": "Unknown 2",
+        "outcome": "outsider_rejected"
+      },
+      {
+        "start": 22.4,
+        "end": 23.36,
+        "dominant_reference": "Guest-C",
+        "prediction": "Unknown 10",
+        "outcome": "outsider_rejected"
+      },
+      {
+        "start": 23.85,
+        "end": 26.86,
+        "dominant_reference": null,
+        "prediction": "Guest-B",
+        "outcome": "ambiguous_manual_activity"
+      },
+      {
+        "start": 26.8,
+        "end": 28.0,
+        "dominant_reference": "Guest-D",
+        "prediction": "Unknown 1",
+        "outcome": "outsider_rejected"
+      }
+    ]
+  }
+}

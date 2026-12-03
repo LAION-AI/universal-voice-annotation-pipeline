@@ -68,17 +68,30 @@ The fit command writes `runs/speaker-replay/calibration.npz`; point the `calibra
 
 For each predicted turn, intersect its full interval with human-annotated AMI word spans and sum each participant’s speech duration. A manual reference is usable when one participant contributes at least 0.4 seconds of speech and at least 80% of the total annotated speech duration in the turn. Other intervals are counted explicitly as ambiguous. This rule scores turns even when the verifier has too little uncontested audio to name anyone. It evaluates roster assignment on the selected excerpts; it does not measure word error rate, full diarization error or caption accuracy.
 
-| Outcome | Public four-way cosine verifier |
-| --- | ---: |
-| Enrolled participant named correctly | 2 |
-| Enrolled participant left anonymous | 0 |
-| Enrolled participant given the wrong name | 0 |
-| Unenrolled participant left anonymous | 5 |
-| Unenrolled participant given a roster name | 0 |
-| No sufficiently dominant human-annotated speaker | 18 |
+| Outcome | Public four-way cosine verifier | Reconstructed AS-Norm/QMF |
+| --- | ---: | ---: |
+| Enrolled participant named correctly | 2 | 2 |
+| Enrolled participant left anonymous | 0 | 0 |
+| Enrolled participant given the wrong name | 0 | 0 |
+| Unenrolled participant left anonymous | 5 | 5 |
+| Unenrolled participant given a roster name | 0 | 0 |
+| No sufficiently dominant human-annotated speaker | 18 | 18 |
 
-The raw comparison gives the time and predicted name for every turn, so listeners can inspect false accepts, short replies and overlaps. The three crops share a meeting and were selected for variety before inference. [Turn decisions](measurements/ami-names.json) · [Caption and word counts](measurements/ami-outputs.json)
+The raw comparison gives the time and predicted name for every turn, so listeners can inspect false accepts, short replies and overlaps. The three crops share a meeting and were selected for variety before inference. [Cosine turn decisions](measurements/ami-names.json) · [QMF turn decisions](measurements/ami-calibrated-names.json) · [Calibrated meeting predictions](../examples/predictions-calibrated) · [Caption and word counts](measurements/ami-outputs.json)
 
 ```bash
 .venv-asr/bin/python scripts/evaluate_ami.py ami_public_manual_1.6.2.zip examples examples/predictions runs/ami-manual-turns.json
 ```
+
+## Calibration parity
+
+Refitting the four branch calibrators from the original stored feature magnitudes and normalized vectors reproduced 766 of 807 correct enrolled turns and 316 of 333 correctly rejected outsider turns with a nonempty roster on the historical test. These are counts from matched held-out trials. [Parity receipt](measurements/historical-parity.json)
+
+A second policy maximized correct enrolled names on the separate threshold-selection split subject to at least 98% correct outsider rejection there. The table shows its results on held-out voices. The 98% condition applies to the selection split; performance on new speakers can differ. The shipped defaults use the historical balanced settings.
+
+| Backend | Strict threshold | Margin | Correct known | False outsider names |
+| --- | ---: | ---: | ---: | ---: |
+| cosine | 0.360 | 0.000 | 703/807 | 3/333 |
+| qmf | -0.750 | 0.100 | 787/807 | 54/333 |
+
+[Selection and held-out counts](measurements/cautious.json)

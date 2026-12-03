@@ -73,3 +73,14 @@ Create a UTF-8 JSONL manifest. Each record needs a unique ID and an audio file. 
 5. **Write a common timeline.** Each recording produces one JSON result, including an inline reading view. Stage outputs retain enough detail to inspect a mistaken label, timing error or caption independently.
 
 The public model configuration starts with the four-way cosine ensemble. The 440 original trial recipes and PCM checksums let you reconstruct the stronger AS-Norm/QMF backend from authorized SLUE source audio. The historical comparison, the operating thresholds and limitations on transferring the results to continuous meetings are documented separately. [Speaker-verification results](docs/speaker-verification.md)
+
+## Measured end-to-end throughput
+
+Six records with 130 seconds of target audio were processed from disk to complete predictions, including initialization, verification, all captions and final assembly. Each setting occupied one NVIDIA GH200 120 GB. The three unique meetings were repeated twice.
+
+| Batch cap | Wall time | Audio hours per wall hour |
+| ---: | ---: | ---: |
+| 1 | 746.92 s | 0.174 |
+| 4 | 466.92 s | 0.278 |
+
+The [stage measurements](docs/benchmark.md#complete-gpu-runs) show cold loading, warm processing and peak GPU memory. The [calibrated predictions](examples/predictions-calibrated) use the historical quality-aware verifier rebuilt from the released trial recipes and locally held source audio.
