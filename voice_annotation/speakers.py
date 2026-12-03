@@ -62,11 +62,16 @@ class Ensemble:
                 providers=["CPUExecutionProvider"],
             )
         src = Path(cfg["wespeaker_source"]) / "wespeaker"
-        for name, path in [("wespeaker", src), ("wespeaker.models", src / "models")]:
+        for name, path in [
+            ("wespeaker", src),
+            ("wespeaker.models", src / "models"),
+            ("wespeaker.frontend", src / "frontend"),
+        ]:
             mod = types.ModuleType(name)
             mod.__path__ = [str(path)]
             sys.modules[name] = mod
         sys.modules["wespeaker"].models = sys.modules["wespeaker.models"]
+        sys.modules["wespeaker"].frontend = sys.modules["wespeaker.frontend"]
         from wespeaker.models.w2vbert_adapter_mfa import W2VBert_Adapter_MFA
         from wespeaker.frontend.w2vbert import W2VBertFrontend
 
