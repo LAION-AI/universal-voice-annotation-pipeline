@@ -25,7 +25,7 @@ class Transcriber:
     def infer(self, group):
         p = self.proc
         d = p.apply_transcription_request(
-            [v[-1] for v in group], prompt=PROMPT, padding=True
+            [v[-1] for v in group], prompt=PROMPT, processor_kwargs={"padding": True}
         ).to("cuda:0")
         o = self.model.generate(
             **d, max_new_tokens=1536, return_word_timestamp_logits=True, do_sample=False
@@ -116,5 +116,5 @@ class Transcriber:
             out["diarization"] += diar
             out["warnings"] += issues
         for out in data.values():
-            out["turns"] = turns(out["words"], args.min_segment)
+            out["turns"] = turns(out["words"], args.min_segment, out["diarization"])
         return data

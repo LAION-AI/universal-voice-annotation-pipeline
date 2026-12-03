@@ -1,0 +1,17 @@
+{
+  "stage": "ears",
+  "recordings": 3,
+  "load_seconds": 6.8317875159555115,
+  "groups": [
+    {
+      "records": 3,
+      "seconds": 0.3685073700034991
+    }
+  ],
+  "stage_seconds": 7.200319300987758,
+  "gpu": "NVIDIA GH200 120GB",
+  "peak_allocated_gib": 0.7893757820129395,
+  "torch": "2.9.1+cu128",
+  "batch": 4,
+  "batch_seconds": 100
+}

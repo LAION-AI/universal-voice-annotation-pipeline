@@ -22,6 +22,24 @@ class Checks(unittest.TestCase):
         self.assertEqual(a["segments"][0]["stop"], 2)
         self.assertEqual(b["segments"][0]["caption_status"], "too_short")
 
+    def test_overlapping_words_stay_with_their_speaker(self):
+        words = [
+            dict(text=str(i), start=a, end=b, channel=c, window=0)
+            for i, (a, b, c) in enumerate(
+                [(0, 2, 0), (1, 1.2, 1), (1.6, 2.4, 0), (2.6, 2.9, 1), (3.8, 4, 0)]
+            )
+        ]
+        diar = [
+            dict(start=a, end=b, channel=c, window=0)
+            for a, b, c in [(0, 2.4, 0), (1, 1.2, 1), (2.5, 3.4, 1), (3.8, 4, 0)]
+        ]
+        groups = turns(words, 2, diar)
+        self.assertIn([0, 2], [t["word_indices"] for t in groups])
+        self.assertIn([4], [t["word_indices"] for t in groups])
+        self.assertEqual(
+            sorted(i for t in groups for i in t["word_indices"]), list(range(5))
+        )
+
     def test_padded_budget(self):
         groups = list(batches([4, 1, 5, 9], lambda x: x, 3, 10))
         self.assertEqual(groups, [[1, 4], [5], [9]])

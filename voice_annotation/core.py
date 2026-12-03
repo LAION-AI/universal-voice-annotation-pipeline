@@ -108,56 +108,108 @@ def chunks(x, max_s):
         start = end
 
 
-def turns(words, minimum):
-    """Within a diarized turn, absorb short sentences into a same-speaker neighbor."""
-    result = []
+def uncontested_activity(diar):
+    """Piecewise timeline of sole active channels, independent within each ASR window."""
+    from collections import Counter, defaultdict
+
+    changes = defaultdict(list)
+    for d in diar:
+        changes[d["window"]].extend(
+            [(d["start"], d["channel"], 1), (d["end"], d["channel"], -1)]
+        )
+    sole = defaultdict(list)
+    for window, events in changes.items():
+        active = Counter()
+        previous = 0
+        for now, channel, delta in sorted(events, key=lambda e: e[0]):
+            if previous < now and len(active) == 1:
+                owner = next(iter(active))
+                spans = sole[window]
+                if spans and spans[-1][1] == previous and spans[-1][2] == owner:
+                    spans[-1] = (spans[-1][0], now, owner)
+                else:
+                    spans.append((previous, now, owner))
+            active[channel] += delta
+            if not active[channel]:
+                del active[channel]
+            previous = now
+    return sole
+
+
+def turns(words, minimum, diar=()):
+    """Track a speaker through overlapping words and attach each word to exactly one turn."""
+    from collections import defaultdict
+
+    streams = defaultdict(list)
     for i, w in enumerate(words):
-        if (
-            not result
-            or (w["channel"], w["window"])
-            != (result[-1]["channel"], result[-1]["window"])
-            or w["start"] - words[i - 1]["end"] > 2.0
-        ):
+        streams[w["window"], w["channel"]].append(i)
+    sole = uncontested_activity(diar)
+    result = []
+    for (window, channel), indices in streams.items():
+        groups = []
+        for i in indices:
+            start = words[i]["start"]
+            prev = words[groups[-1][-1]]["end"] if groups else start
+            intervening = start - prev >= 0.35 and any(
+                other != channel and min(start, b) - max(prev, a) >= 0.35
+                for a, b, other in sole[window]
+            )
+            if not groups or start - prev > 2 or intervening:
+                groups.append([])
+            groups[-1].append(i)
+        for group in groups:
+            segments = []
+            sentence = []
+            for pos, i in enumerate(group):
+                w = words[i]
+                sentence.append(i)
+                last = pos + 1 == len(group)
+                if not (
+                    last
+                    or re.search(r'[.!?。！？][”’"\x27]?$', w["text"])
+                    or words[group[pos + 1]]["start"] - w["end"] > 0.45
+                ):
+                    continue
+                a, b = (
+                    words[sentence[0]]["start"],
+                    max(words[j]["end"] for j in sentence),
+                )
+                if segments and (
+                    segments[-1]["end"] - segments[-1]["start"] < minimum
+                    or b - a < minimum
+                ):
+                    seg = segments[-1]
+                    seg["word_indices"].extend(sentence)
+                    seg["stop"] = i + 1
+                    seg["end"] = max(seg["end"], b)
+                else:
+                    segments.append(
+                        dict(
+                            start=a,
+                            end=b,
+                            first=sentence[0],
+                            stop=i + 1,
+                            word_indices=sentence,
+                            caption=None,
+                        )
+                    )
+                sentence = []
+            for seg in segments:
+                if seg["end"] - seg["start"] < minimum:
+                    seg["caption_status"] = "too_short"
             result.append(
                 dict(
-                    channel=w["channel"],
-                    window=w["window"],
-                    first=i,
-                    stop=i,
-                    start=w["start"],
-                    end=w["end"],
-                    segments=[],
+                    window=window,
+                    channel=channel,
+                    first=group[0],
+                    stop=group[-1] + 1,
+                    word_indices=group,
+                    start=words[group[0]]["start"],
+                    end=max(words[i]["end"] for i in group),
+                    segments=segments,
                 )
             )
-        t = result[-1]
-        t["stop"] = i + 1
-        t["end"] = max(t["end"], w["end"])
-    for t in result:
-        spans = []
-        a = t["first"]
-        for i in range(a, t["stop"]):
-            w = words[i]
-            if (
-                i + 1 == t["stop"]
-                or re.search(r'[.!?。！？][”’"\x27]?$', w["text"])
-                or words[i + 1]["start"] - w["end"] > 0.45
-            ):
-                if spans and (
-                    spans[-1]["end"] - spans[-1]["start"] < minimum
-                    or w["end"] - words[a]["start"] < minimum
-                ):
-                    spans[-1].update(stop=i + 1, end=w["end"])
-                else:
-                    spans.append(
-                        dict(first=a, stop=i + 1, start=words[a]["start"], end=w["end"])
-                    )
-                a = i + 1
-        for s in spans:
-            s["caption"] = None
-            if s["end"] - s["start"] < minimum:
-                s["caption_status"] = "too_short"
-        t["segments"] = spans
-    return result
+    return sorted(result, key=lambda t: (t["start"], t["first"]))
 
 
 def cache_file(out, kind, key):

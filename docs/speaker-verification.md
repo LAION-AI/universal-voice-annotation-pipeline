@@ -47,3 +47,19 @@ The historical cohort contains voice-derived vectors from the private experiment
 ```
 
 For each encoder, average its normalized enrollment vectors per fit speaker and normalize the resulting centroid. The 20 closest unrelated cohort centroids provide the reference-side and query-side means and standard deviations for adaptive symmetric normalization (standard deviations are floored at 0.0001). The logistic regressor uses 13 features: the normalized score and four symmetric statistics for each of duration, original embedding magnitude and cohort mean. The symmetric statistics are minimum, maximum, difference and ratio. Features are standardized on the fit split; the ratio denominator is floored at 0.001. Actual positives and negatives each contribute half of the training loss. Each encoder is fitted separately. Inference averages the four calibrated scalar outputs.
+
+## Replay the original 440 trials
+
+The repository includes the original 60 fit, 60 threshold-selection and 320 held-out episode recipes. Each recipe records the source clip IDs, exact enrollment crops, audio-rate conversion, gain, echo and noise parameters, seeds, inserted gaps and target alias labels. The 1,441 unique decoded source waveforms are identified by their SHA-256 digests. The replay uses the original digital-silence boundary finder. You can reconstruct the historical calibrated backend locally and then select it in the meeting annotation pipeline. [Trial manifest](../experiments/speaker-trials.jsonl) · [PCM checksums](../experiments/source-pcm-sha256.json)
+
+Obtain the corresponding SLUE–VoxCeleb recordings through an authorized distribution and retain the original attribution. Each provided WAV/FLAC must be mono at 16 kHz and have the source ID as its filename stem. The replay checks the decoded little-endian 16-bit PCM against the manifest. For Parquet distributions with embedded audio, the optional extractor matches by waveform digest even if file names differ. [SLUE dataset card and upstream conditions](https://huggingface.co/datasets/asapp/slue) · [SLUE authors' toolkit](https://github.com/asappresearch/slue-toolkit)
+
+```bash
+# Optional when starting with local Parquet shards. Requires pyarrow.
+.venv-asr/bin/python scripts/extract_study_clips.py /path/to/authorized-parquet study-audio
+.venv-asr/bin/python scripts/replay_speaker_study.py fit study-audio weights/models.json runs/speaker-replay
+.venv-asr/bin/python scripts/replay_speaker_study.py threshold study-audio weights/models.json runs/speaker-replay
+.venv-asr/bin/python scripts/replay_speaker_study.py test study-audio weights/models.json runs/speaker-replay
+```
+
+The fit command writes `runs/speaker-replay/calibration.npz`; point the `calibration` key of your local model configuration at that file. Threshold selection reproduces the grid search on the second 60 episodes. The final test uses the frozen thresholds above. Replaying a split caches its four encoder outputs in the work directory. Use a new directory when changing the encoders. Keep locally generated speaker embeddings private. None of the AMI demo aliases is tied to a VoxCeleb identity.
