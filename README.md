@@ -6,13 +6,15 @@ The transcriber is the unmodified NVIDIA Nemotron 3.5 Transcribe 30B-A4B checkpo
 
 | What you need | Where to go |
 | --- | --- |
-| Listen to real conversations with two, three or four participants | [Examples and source intervals](examples/source.json) · [Audio credits](examples/ATTRIBUTION.md) |
+| Listen to real conversations with two, three or four participants | [Open the listening gallery](https://laion-ai.github.io/universal-voice-annotation-pipeline/) · [Examples and source intervals](examples/source.json) · [Audio credits](examples/ATTRIBUTION.md) |
 | Run your own audio on one GPU or several | [Quick start](#quick-start) · [Batching and resumability](docs/operation.md) |
 | Understand how the roster, rejection and recurring unknowns work | [Speaker verification and the 320-conversation experiment](docs/speaker-verification.md) |
 | Look up a model revision, audio format or output field | [Components and outputs](docs/components.md) · [Pinned downloader](scripts/fetch_models.py) |
 | Repeat the throughput experiment | [Benchmark protocol](docs/benchmark.md) |
 
-## Listen to the inputs
+## Listen to the meeting examples
+
+[Open the listening gallery](https://laion-ai.github.io/universal-voice-annotation-pipeline/) for the target audio, reference players and timestamped predictions. The [standalone HTML download](https://raw.githubusercontent.com/LAION-AI/universal-voice-annotation-pipeline/main/docs/index.html) embeds the MP3s for offline listening. The [alignment files](examples/alignment) preserve the observed ASR channels, words and detector events independently of speaker naming.
 
 | Real meeting excerpt | Listen | Enrollment roster from a separate session |
 | --- | --- | --- |
