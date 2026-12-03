@@ -1,0 +1,59 @@
+[
+  {
+    "id": "meeting-2",
+    "words": 32,
+    "turns": 5,
+    "named": 2,
+    "bursts": 2,
+    "captions": {
+      "general": {
+        "ok": 5
+      },
+      "direction": {
+        "ok": 2,
+        "too_short": 3
+      },
+      "burst": {
+        "ok": 2
+      }
+    }
+  },
+  {
+    "id": "meeting-3",
+    "words": 60,
+    "turns": 7,
+    "named": 2,
+    "bursts": 6,
+    "captions": {
+      "general": {
+        "ok": 7
+      },
+      "direction": {
+        "ok": 4,
+        "too_short": 4
+      },
+      "burst": {
+        "ok": 6
+      }
+    }
+  },
+  {
+    "id": "meeting-4",
+    "words": 90,
+    "turns": 13,
+    "named": 1,
+    "bursts": 6,
+    "captions": {
+      "general": {
+        "ok": 13
+      },
+      "direction": {
+        "too_short": 7,
+        "ok": 6
+      },
+      "burst": {
+        "ok": 6
+      }
+    }
+  }
+]

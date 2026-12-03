@@ -24,6 +24,18 @@ The transcriber is the unmodified NVIDIA Nemotron 3.5 Transcribe 30B-A4B checkpo
 
 These are continuous headset-mix excerpts from one AMI meeting. Participant counts come from the human word annotations. Inference receives the audio and the supplied reference clips. The source annotations also make it possible to check where diarization merges two speakers or splits a short interjection. [AMI Meeting Corpus](https://groups.inf.ed.ac.uk/ami/download/) · [Selection script](scripts/prepare_ami.py)
 
+## What the models returned on the three meetings
+
+These are outputs of the complete public cosine configuration. A named turn passed enrollment verification. An anonymous turn can represent an unenrolled guest, an uncertain comparison, or a turn too short to verify. The linked JSON preserves the score, comparison crop and caption status. A short interjection stays in the transcript even when it receives no separate direction.
+
+| Excerpt and full JSON | Words | Turns | Named turns | General captions | Short directions | Short burst captions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [meeting-2](examples/predictions/meeting-2.json) | 32 | 5 | 2 | 5 | 2 | 2 |
+| [meeting-3](examples/predictions/meeting-3.json) | 60 | 7 | 2 | 7 | 4 | 6 |
+| [meeting-4](examples/predictions/meeting-4.json) | 90 | 13 | 1 | 13 | 6 | 6 |
+
+Of the 25 predicted turns, 18 lacked a dominant manually annotated speaker under the rule below. The [manual-annotation comparison](docs/speaker-verification.md#continuous-meeting-check) separates correctly named, falsely named and anonymous turns. The excerpts all come from one meeting.
+
 ## Quick start
 
 Use a Linux CUDA machine with BF16 support, compatible PyTorch and TorchAudio builds, Git, and enough disk space for the upstream models. The system uses two Python environments because the Nemotron and MOSS model implementations were validated against different Transformers versions. Replace `python3` below with the interpreter for your CUDA platform. Install a matching CUDA build of PyTorch and TorchAudio using your site's package index if necessary.

@@ -1,3 +1,9 @@
 # Release evidence
 
-The initial source release includes the inference pipeline, pinned model preparation, selection and attribution for three AMI excerpts, operating points from the historical four-encoder experiment, regression checks and a benchmark harness. The example MP3s contain original meeting audio. Listening-gallery predictions and new end-to-end timing tables are added only after the hardware run has produced them.
+The three AMI excerpts include lossless inference inputs, MP3 listening copies, base ASR alignments, burst proposals, complete model predictions and a turn-by-turn speaker check using AMI’s independent word annotations. The listening gallery embeds the target and enrollment audio and can be downloaded for offline use.
+
+- [Listen and inspect predictions](index.html)
+- [Machine-readable predictions](../examples/predictions)
+- [Manual speaker check](measurements/ami-names.json)
+- [Four-model verification experiment and replay](speaker-verification.md)
+- [Throughput protocol and hardware receipts](benchmark.md)

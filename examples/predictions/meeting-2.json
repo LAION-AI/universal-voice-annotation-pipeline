@@ -1,0 +1,553 @@
+{
+  "schema_version": 1,
+  "id": "meeting-2",
+  "duration": 16.0,
+  "roster": [
+    "Guest-B"
+  ],
+  "words": [
+    {
+      "text": "Fine,",
+      "start": 0.0,
+      "end": 0.32,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "am",
+      "start": 2.32,
+      "end": 2.35,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "I",
+      "start": 2.35,
+      "end": 2.64,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "supposed",
+      "start": 2.64,
+      "end": 2.8,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "to",
+      "start": 2.8,
+      "end": 2.84,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "be",
+      "start": 2.84,
+      "end": 2.96,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "standing",
+      "start": 2.96,
+      "end": 3.28,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "up",
+      "start": 3.28,
+      "end": 3.52,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "there?",
+      "start": 3.52,
+      "end": 3.76,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "So",
+      "start": 5.12,
+      "end": 5.13,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "we've",
+      "start": 5.13,
+      "end": 5.36,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "got",
+      "start": 5.36,
+      "end": 5.6,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "both",
+      "start": 5.6,
+      "end": 5.76,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "of",
+      "start": 5.76,
+      "end": 5.84,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "these",
+      "start": 5.84,
+      "end": 6.0,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "clipped",
+      "start": 6.0,
+      "end": 6.32,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "on.",
+      "start": 6.32,
+      "end": 6.54,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "She",
+      "start": 9.09,
+      "end": 9.28,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "gonna",
+      "start": 9.28,
+      "end": 9.52,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "answer",
+      "start": 9.52,
+      "end": 9.84,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "me",
+      "start": 9.84,
+      "end": 9.88,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "Yeah,",
+      "start": 9.85,
+      "end": 10.08,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "or",
+      "start": 9.88,
+      "end": 10.0,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "not,",
+      "start": 10.0,
+      "end": 10.28,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "I've",
+      "start": 10.08,
+      "end": 10.28,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "got,",
+      "start": 10.28,
+      "end": 10.41,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "right?",
+      "start": 11.25,
+      "end": 11.76,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "Both",
+      "start": 11.76,
+      "end": 11.92,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "of",
+      "start": 11.92,
+      "end": 12.08,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "them,",
+      "start": 12.08,
+      "end": 12.4,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "okay?",
+      "start": 12.4,
+      "end": 12.48,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "yes.",
+      "start": 14.24,
+      "end": 14.65,
+      "channel": 0,
+      "window": 0
+    }
+  ],
+  "turns": [
+    {
+      "window": 0,
+      "channel": 0,
+      "first": 0,
+      "stop": 9,
+      "word_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "start": 0.0,
+      "end": 3.76,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 3.76,
+          "first": 0,
+          "stop": 9,
+          "word_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "caption": "Ask with polite, slightly hesitant confusion and a rising question inflection.",
+          "caption_status": "ok"
+        }
+      ],
+      "caption": "A single speaker with a young-adult, feminine-coded vocal presentation speaks in a casual, conversational General American accent. The voice has a natural, balanced timbre with moderate warmth, clear oral resonance, and minimal roughness. The delivery is unhurried and relaxed, marked by a slight pause and a subtle, quiet chuckle between the initial acknowledgment and the subsequent question. The tone conveys mild confusion, amusement, and polite inquiry, sounding completely spontaneous and lived-in. The recording is clean with minimal room ambience.",
+      "caption_status": "ok",
+      "speaker": {
+        "label": "Guest-B",
+        "known": true,
+        "best_score": 0.5341669321060181,
+        "margin": null,
+        "verification_crop": [
+          2.35,
+          3.76
+        ]
+      }
+    },
+    {
+      "window": 0,
+      "channel": 1,
+      "first": 9,
+      "stop": 17,
+      "word_indices": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "start": 5.12,
+      "end": 6.54,
+      "segments": [
+        {
+          "start": 5.12,
+          "end": 6.54,
+          "first": 9,
+          "stop": 17,
+          "word_indices": [
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16
+          ],
+          "caption": null,
+          "caption_status": "too_short"
+        }
+      ],
+      "caption": "A feminine-coded, young-adult speaker delivers a short instructional remark in British English with a calm, conversational tone. The voice is clear, bright, and well-balanced, centered in the mezzo-soprano register with prominent oral resonance and subtle head lift. Articulation is crisp and effortless, moving at a steady, natural tempo with smooth phrasing and no audible disfluency. The emotional state is neutral and task-focused, reflecting mild concentration and practical engagement without heightened arousal or dramatic inflection. The recording is technically clean and close-mic'd, with negligible background ambience and no non-speech vocal bursts.",
+      "caption_status": "ok",
+      "speaker": {
+        "label": "Guest-B",
+        "known": true,
+        "best_score": 0.4306407570838928,
+        "margin": null,
+        "verification_crop": [
+          5.52,
+          6.54
+        ]
+      }
+    },
+    {
+      "window": 0,
+      "channel": 1,
+      "first": 17,
+      "stop": 31,
+      "word_indices": [
+        17,
+        18,
+        19,
+        20,
+        22,
+        23,
+        26,
+        27,
+        28,
+        29,
+        30
+      ],
+      "start": 9.09,
+      "end": 12.48,
+      "segments": [
+        {
+          "start": 9.09,
+          "end": 12.48,
+          "first": 17,
+          "stop": 31,
+          "word_indices": [
+            17,
+            18,
+            19,
+            20,
+            22,
+            23,
+            26,
+            27,
+            28,
+            29,
+            30
+          ],
+          "caption": "Speak in a hushed, conspiratorial whisper with a quick giggle.",
+          "caption_status": "ok"
+        }
+      ],
+      "caption": "A brief, highly natural conversational exchange between two speakers with British English accents. The primary speaker presents a young-adult feminine-coded voice with a bright, clear, and slightly playful tone. The dialogue begins with a light, curious question delivered with rising intonation, followed by a brief, amused chuckle and a quick, casual confirmation. The pacing is brisk and spontaneous, with clean articulation and balanced oral resonance. The recording is clear with minimal background noise, capturing an authentic, unscripted moment of friendly banter.",
+      "caption_status": "ok",
+      "speaker": {
+        "label": "Unknown 1",
+        "known": false,
+        "best_score": 0.12413088977336884,
+        "margin": null,
+        "verification_crop": [
+          11.25,
+          12.48
+        ]
+      }
+    },
+    {
+      "window": 0,
+      "channel": 0,
+      "first": 21,
+      "stop": 26,
+      "word_indices": [
+        21,
+        24,
+        25
+      ],
+      "start": 9.85,
+      "end": 10.41,
+      "segments": [
+        {
+          "start": 9.85,
+          "end": 10.41,
+          "first": 21,
+          "stop": 26,
+          "word_indices": [
+            21,
+            24,
+            25
+          ],
+          "caption": null,
+          "caption_status": "too_short"
+        }
+      ],
+      "caption": "A single young-adult feminine-coded speaker delivers a brief, casual conversational agreement in General American English. The vocal delivery is natural, relaxed, and clear, featuring balanced oral and forward mask resonance with moderate brightness and healthy harmonicity. The pitch sits comfortably in a mezzo-soprano register with a subtle, friendly upward inflection on the final word. The pacing is standard and fluent, showing no audible disfluency or cognitive hesitation. The emotional tone is mildly positive, cooperative, and content, conveying simple agreement or acknowledgment. The recording is clean and dry with negligible background noise and balanced studio presence.",
+      "caption_status": "ok",
+      "speaker": {
+        "label": "Unknown 2",
+        "known": false,
+        "best_score": null,
+        "margin": null,
+        "verification_crop": null,
+        "reason": "insufficient uncontested speech"
+      }
+    },
+    {
+      "window": 0,
+      "channel": 0,
+      "first": 31,
+      "stop": 32,
+      "word_indices": [
+        31
+      ],
+      "start": 14.24,
+      "end": 14.65,
+      "segments": [
+        {
+          "start": 14.24,
+          "end": 14.65,
+          "first": 31,
+          "stop": 32,
+          "word_indices": [
+            31
+          ],
+          "caption": null,
+          "caption_status": "too_short"
+        }
+      ],
+      "caption": "A single feminine-coded speaker, sounding like a young adult, utters a brief, quiet affirmative acknowledgment. The vocal delivery is soft, intimate, and slightly breathy, characterized by a gentle attack and a warm, balanced resonance centered in the oral and head cavities. The pitch is relatively restrained and low in arousal, conveying a calm, content, and slightly contemplative state. The recording is clean and dry with minimal background noise, capturing a natural, unforced conversational response.",
+      "caption_status": "ok",
+      "speaker": {
+        "label": "Unknown 3",
+        "known": false,
+        "best_score": null,
+        "margin": null,
+        "verification_crop": null,
+        "reason": "insufficient uncontested speech"
+      }
+    }
+  ],
+  "diarization": [
+    {
+      "channel": 0,
+      "window": 0,
+      "start": 0.0,
+      "end": 0.32
+    },
+    {
+      "channel": 0,
+      "window": 0,
+      "start": 2.35,
+      "end": 3.76
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 5.13,
+      "end": 6.54
+    },
+    {
+      "channel": 0,
+      "window": 0,
+      "start": 5.2,
+      "end": 5.52
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 9.09,
+      "end": 10.28
+    },
+    {
+      "channel": 0,
+      "window": 0,
+      "start": 9.85,
+      "end": 10.41
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 11.25,
+      "end": 12.48
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 12.49,
+      "end": 12.65
+    },
+    {
+      "channel": 0,
+      "window": 0,
+      "start": 14.24,
+      "end": 14.65
+    }
+  ],
+  "events": [
+    {
+      "start": 10.38,
+      "end": 11.64,
+      "context": [
+        0.0,
+        16.0
+      ],
+      "caption": "Soft, quiet chuckle expressing mild amusement and relief.",
+      "caption_status": "ok",
+      "turn": null
+    },
+    {
+      "start": 11.72,
+      "end": 12.66,
+      "context": [
+        0.0,
+        16.0
+      ],
+      "caption": "Soft, quiet chuckle blending naturally into amused conversational speech.",
+      "caption_status": "ok",
+      "turn": 2
+    }
+  ],
+  "warnings": [],
+  "verification": {
+    "method": "mean cosine",
+    "threshold": 0.28,
+    "min_margin": 0.0
+  },
+  "inline": "Guest-B <0.00–3.76> [FULL CAPTION: A single speaker with a young-adult, feminine-coded vocal presentation speaks in a casual, conversational General American accent. The voice has a natural, balanced timbre with moderate warmth, clear oral resonance, and minimal roughness. The delivery is unhurried and relaxed, marked by a slight pause and a subtle, quiet chuckle between the initial acknowledgment and the subsequent question. The tone conveys mild confusion, amusement, and polite inquiry, sounding completely spontaneous and lived-in. The recording is clean with minimal room ambience.]\n[SEGMENT CAPTION: Ask with polite, slightly hesitant confusion and a rising question inflection.] Fine, am I supposed to be standing up there?\n\nGuest-B <5.12–6.54> [FULL CAPTION: A feminine-coded, young-adult speaker delivers a short instructional remark in British English with a calm, conversational tone. The voice is clear, bright, and well-balanced, centered in the mezzo-soprano register with prominent oral resonance and subtle head lift. Articulation is crisp and effortless, moving at a steady, natural tempo with smooth phrasing and no audible disfluency. The emotional state is neutral and task-focused, reflecting mild concentration and practical engagement without heightened arousal or dramatic inflection. The recording is technically clean and close-mic'd, with negligible background ambience and no non-speech vocal bursts.]\nSo we've got both of these clipped on.\n\nUnknown 1 <9.09–12.48> [FULL CAPTION: A brief, highly natural conversational exchange between two speakers with British English accents. The primary speaker presents a young-adult feminine-coded voice with a bright, clear, and slightly playful tone. The dialogue begins with a light, curious question delivered with rising intonation, followed by a brief, amused chuckle and a quick, casual confirmation. The pacing is brisk and spontaneous, with clean articulation and balanced oral resonance. The recording is clear with minimal background noise, capturing an authentic, unscripted moment of friendly banter.]\n[SEGMENT CAPTION: Speak in a hushed, conspiratorial whisper with a quick giggle.] She gonna answer me or not, right? [VOCAL BURST 11.72–12.66: Soft, quiet chuckle blending naturally into amused conversational speech.] Both of them, okay?\n\nUnknown 2 <9.85–10.41> [FULL CAPTION: A single young-adult feminine-coded speaker delivers a brief, casual conversational agreement in General American English. The vocal delivery is natural, relaxed, and clear, featuring balanced oral and forward mask resonance with moderate brightness and healthy harmonicity. The pitch sits comfortably in a mezzo-soprano register with a subtle, friendly upward inflection on the final word. The pacing is standard and fluent, showing no audible disfluency or cognitive hesitation. The emotional tone is mildly positive, cooperative, and content, conveying simple agreement or acknowledgment. The recording is clean and dry with negligible background noise and balanced studio presence.]\nYeah, I've got,\n\n[UNATTRIBUTED] [VOCAL BURST 10.38–11.64: Soft, quiet chuckle expressing mild amusement and relief.]\n\nUnknown 3 <14.24–14.65> [FULL CAPTION: A single feminine-coded speaker, sounding like a young adult, utters a brief, quiet affirmative acknowledgment. The vocal delivery is soft, intimate, and slightly breathy, characterized by a gentle attack and a warm, balanced resonance centered in the oral and head cavities. The pitch is relatively restrained and low in arousal, conveying a calm, content, and slightly contemplative state. The recording is clean and dry with minimal background noise, capturing a natural, unforced conversational response.]\nyes."
+}
