@@ -37,42 +37,68 @@ def main():
     for r in rows:
         key = r["id"]
         m = next(c for c in source["clips"] if c["file"] == r["audio"])
-        obj = json.loads((a.examples / "predictions" / (key + ".json")).read_text())
+        prediction = a.examples / "predictions" / (key + ".json")
         count = len(m["annotated_participants"])
-        labels = [t["speaker"]["label"] for t in obj["turns"]]
-        speakers = ", ".join(dict.fromkeys(labels)) or "No aligned turns"
         body = [
             f'<section id="{escape(key)}"><h2>{count} annotated participants</h2>',
-            f"<p>Meeting {escape(m['meeting'])}, {m['start']}–{m['end']} s. Enrollment roster: {escape(', '.join(r['roster']))}. Predicted labels: {escape(speakers)}.</p>",
+            f"<p>Meeting {escape(m['meeting'])}, {m['start']}–{m['end']} s. Enrollment roster: {escape(', '.join(r['roster']))}.</p>",
             player(a.examples / (key + ".mp3"), key),
-            "<h3>Predicted performance transcript</h3>",
-            "<pre>"
-            + escape(obj["inline"] or "No aligned words or detected bursts.")
-            + "</pre>",
         ]
+        if prediction.is_file():
+            obj = json.loads(prediction.read_text())
+            labels = [t["speaker"]["label"] for t in obj["turns"]]
+            speakers = ", ".join(dict.fromkeys(labels)) or "No aligned turns"
+            body.extend(
+                [
+                    f"<p>Verification method: {escape(obj['verification']['method'])}. Predicted labels: {escape(speakers)}.</p>",
+                    "<h3>Predicted performance transcript</h3>",
+                    "<pre>"
+                    + escape(obj["inline"] or "No aligned words or detected bursts.")
+                    + "</pre>",
+                ]
+            )
+        else:
+            obj = json.loads((a.examples / "alignment" / (key + ".json")).read_text())
+            lines = []
+            for t in obj["turns"]:
+                text = " ".join(obj["words"][i]["text"] for i in t["word_indices"])
+                lines.append(
+                    f"{t['start']:.2f}–{t['end']:.2f} s   ASR channel {t['channel']}   {text}"
+                )
+            events = ", ".join(
+                f"{e['start']:.2f}–{e['end']:.2f} s" for e in obj["events"]
+            )
+            body.extend(
+                [
+                    "<h3>Base transcript and candidate bursts</h3>",
+                    "<p>Channel numbers come from the base ASR. Speaker verification and performance captions are pending for this excerpt.</p>",
+                    "<pre>" + escape("\n".join(lines)) + "</pre>",
+                    "<p>Candidate bursts: " + escape(events or "none") + ".</p>",
+                ]
+            )
         if obj["warnings"]:
             body.append(
                 "<p>Alignment diagnostics: "
                 + escape(" · ".join(obj["warnings"]))
                 + "</p>"
             )
-        body.append(
-            "<details><summary>Turn-level verification evidence</summary><table><tr><th>Turn (s)</th><th>Label</th><th>Score</th><th>Clean crop (s)</th></tr>"
-        )
-        for t in obj["turns"]:
-            s = t["speaker"]
-            val = "—" if s["best_score"] is None else f"{s['best_score']:.3f}"
-            crop = (
-                "—"
-                if s["verification_crop"] is None
-                else "–".join(f"{v:.2f}" for v in s["verification_crop"])
-            )
+        if prediction.is_file():
             body.append(
-                f"<tr><td>{t['start']:.2f}–{t['end']:.2f}</td><td>{escape(s['label'])}</td><td>{val}</td><td>{crop}</td></tr>"
+                "<details><summary>Turn-level verification evidence</summary><table><tr><th>Turn (s)</th><th>Label</th><th>Score</th><th>Clean crop (s)</th></tr>"
             )
-        body.append(
-            "</table></details><details><summary>Listen to enrollment audio</summary>"
-        )
+            for t in obj["turns"]:
+                s = t["speaker"]
+                val = "—" if s["best_score"] is None else f"{s['best_score']:.3f}"
+                crop = (
+                    "—"
+                    if s["verification_crop"] is None
+                    else "–".join(f"{v:.2f}" for v in s["verification_crop"])
+                )
+                body.append(
+                    f"<tr><td>{t['start']:.2f}–{t['end']:.2f}</td><td>{escape(s['label'])}</td><td>{val}</td><td>{crop}</td></tr>"
+                )
+            body.append("</table></details>")
+        body.append("<details><summary>Listen to enrollment audio</summary>")
         for name, path in r["roster"].items():
             body.extend(
                 ["<p>" + escape(name) + "</p>", player(a.examples / path, name)]

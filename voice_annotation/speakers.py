@@ -5,31 +5,20 @@ import types
 from pathlib import Path
 import numpy as np
 import torch
-from .core import RATE, audio, cache_file, load
+from .core import RATE, audio, cache_file, load, uncontested_activity
 from .verification import BRANCHES, unit, score
 
 
-def clear_crop(turn, diar):
-    """Longest contiguous region with this diarization channel alone."""
-    a, b = turn["start"], turn["end"]
-    related = [
-        s
-        for s in diar
-        if s["window"] == turn["window"] and s["end"] > a and s["start"] < b
+def clear_crop(turn, sole):
+    """Longest intersection of this turn with an interval where its channel is alone."""
+    channel = turn["channel"]
+    if channel is None:
+        return None
+    spans = [
+        (max(turn["start"], start), min(turn["end"], end))
+        for start, end, owner in sole[turn["window"]]
+        if owner == channel and start < turn["end"] and end > turn["start"]
     ]
-    points = sorted(
-        {a, b}
-        | {max(a, s["start"]) for s in related}
-        | {min(b, s["end"]) for s in related}
-    )
-    spans = []
-    for x, y in zip(points, points[1:]):
-        active = {s["channel"] for s in related if s["start"] < (x + y) / 2 < s["end"]}
-        if active == {turn["channel"]} and turn["channel"] is not None:
-            if spans and x == spans[-1][1]:
-                spans[-1] = (spans[-1][0], y)
-            else:
-                spans.append((x, y))
     if not spans:
         return None
     lo, hi = max(spans, key=lambda s: s[1] - s[0])
@@ -144,9 +133,11 @@ class Ensemble:
             names = list(row["roster"])
             good = []
             answers = []
-            clusters = []
+            centroids = []
+            sizes = []
+            sole = uncontested_activity(asr["diarization"])
             for i, t in enumerate(turns):
-                crop = clear_crop(t, asr["diarization"])
+                crop = clear_crop(t, sole)
                 answers.append(
                     dict(
                         label=None,
@@ -162,7 +153,9 @@ class Ensemble:
                     good.append((i, vec, (b - a) / RATE))
             if good:
                 q = {k: np.stack([v[k] for _, v, _ in good]) for k in BRANCHES}
-                sim = np.mean([unit(v) @ unit(v).T for v in q.values()], axis=0)
+                # Dot products in this space equal the average of the four branch cosines.
+                anonymous = np.concatenate([unit(q[k]) for k in BRANCHES], axis=1)
+                anonymous /= np.sqrt(len(BRANCHES))
                 if refs:
                     r = {k: np.stack([v[k] for v, _ in refs]) for k in BRANCHES}
                     scores = score(
@@ -187,17 +180,18 @@ class Ensemble:
                         ):
                             a.update(label=names[top], known=True)
                             continue
-                    sims = [np.mean(sim[j, c]) for c in clusters]
-                    c = (
-                        int(np.argmax(sims))
-                        if sims and max(sims) >= self.unknown_threshold
-                        else len(clusters)
-                    )
-                    if c == len(clusters):
-                        clusters.append([])
-                    clusters[c].append(j)
+                    vector = anonymous[j]
+                    sims = [float(vector @ mean) for mean in centroids]
+                    c = int(np.argmax(sims)) if sims else 0
+                    if not sims or sims[c] < self.unknown_threshold:
+                        c = len(centroids)
+                        centroids.append(vector.copy())
+                        sizes.append(1)
+                    else:
+                        sizes[c] += 1
+                        centroids[c] += (vector - centroids[c]) / sizes[c]
                     a["label"] = f"Unknown {c + 1}"
-            n = len(clusters)
+            n = len(centroids)
             for a in answers:
                 if a["label"] is None:
                     n += 1

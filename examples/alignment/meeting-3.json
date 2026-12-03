@@ -1,0 +1,815 @@
+{
+  "duration": 21.0,
+  "words": [
+    {
+      "text": "Produced.",
+      "start": 0.34,
+      "end": 0.86,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "Yeah,",
+      "start": 0.83,
+      "end": 1.26,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "Sorry,",
+      "start": 1.17,
+      "end": 1.4772,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "I'm",
+      "start": 1.4772,
+      "end": 1.6768,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "treading",
+      "start": 1.6768,
+      "end": 1.8365,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "on",
+      "start": 1.8365,
+      "end": 1.9962,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "your",
+      "start": 1.9962,
+      "end": 2.2357,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "territory,",
+      "start": 2.2357,
+      "end": 2.5551,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "Guy.",
+      "start": 2.5551,
+      "end": 2.9,
+      "channel": 0,
+      "window": 0
+    },
+    {
+      "text": "No,",
+      "start": 2.68,
+      "end": 2.8745,
+      "channel": 2,
+      "window": 0
+    },
+    {
+      "text": "yeah,",
+      "start": 2.8745,
+      "end": 3.68,
+      "channel": 2,
+      "window": 0
+    },
+    {
+      "text": "um,",
+      "start": 4.95,
+      "end": 5.41,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "right,",
+      "start": 5.66,
+      "end": 6.0684,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "okay,",
+      "start": 6.0684,
+      "end": 6.2681,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "we've",
+      "start": 6.2681,
+      "end": 6.4278,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "got",
+      "start": 6.4278,
+      "end": 6.6274,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "half",
+      "start": 6.6274,
+      "end": 6.7871,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "an",
+      "start": 6.7871,
+      "end": 6.9468,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "hour",
+      "start": 6.9468,
+      "end": 7.2662,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "before",
+      "start": 7.2662,
+      "end": 7.5057,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "the",
+      "start": 7.5057,
+      "end": 7.5856,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "next",
+      "start": 7.5856,
+      "end": 7.9049,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "meeting,",
+      "start": 7.9049,
+      "end": 8.4639,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "so",
+      "start": 8.4639,
+      "end": 8.5837,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "we're",
+      "start": 8.5837,
+      "end": 8.7433,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "all",
+      "start": 8.7433,
+      "end": 8.7833,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "gonna",
+      "start": 8.7833,
+      "end": 8.943,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "go",
+      "start": 8.943,
+      "end": 9.1027,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "off",
+      "start": 9.1027,
+      "end": 9.2624,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "and",
+      "start": 9.2624,
+      "end": 9.3422,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "do",
+      "start": 9.3422,
+      "end": 9.5019,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "our",
+      "start": 9.5019,
+      "end": 9.5817,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "individual",
+      "start": 9.5817,
+      "end": 10.1407,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "things.",
+      "start": 10.1407,
+      "end": 10.6,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "Um,",
+      "start": 11.37,
+      "end": 11.97,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "I",
+      "start": 13.1749,
+      "end": 13.21,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "think",
+      "start": 13.21,
+      "end": 13.5741,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "that's",
+      "start": 13.5741,
+      "end": 13.8935,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "probably",
+      "start": 13.8935,
+      "end": 14.2129,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "about",
+      "start": 14.2129,
+      "end": 14.5323,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "it,",
+      "start": 14.5323,
+      "end": 15.06,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "and",
+      "start": 15.4106,
+      "end": 15.45,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "then",
+      "start": 15.45,
+      "end": 15.6901,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "we'll",
+      "start": 15.6901,
+      "end": 15.8897,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "come",
+      "start": 15.8897,
+      "end": 16.0494,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "back",
+      "start": 16.0494,
+      "end": 16.289,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "and",
+      "start": 16.289,
+      "end": 16.3688,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "meet",
+      "start": 16.3688,
+      "end": 16.6882,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "again.",
+      "start": 16.6882,
+      "end": 17.17,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "yeah,",
+      "start": 17.37,
+      "end": 17.91,
+      "channel": 2,
+      "window": 0
+    },
+    {
+      "text": "And",
+      "start": 17.95,
+      "end": 18.0856,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "I",
+      "start": 18.0856,
+      "end": 18.2053,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "get",
+      "start": 18.2053,
+      "end": 18.365,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "to",
+      "start": 18.365,
+      "end": 18.4449,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "do",
+      "start": 18.4449,
+      "end": 18.6844,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "another",
+      "start": 18.6844,
+      "end": 19.06,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "fantastic",
+      "start": 19.7224,
+      "end": 19.76,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "Powerpoint",
+      "start": 19.76,
+      "end": 20.6806,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "presentation.",
+      "start": 20.6806,
+      "end": 21.0,
+      "channel": 1,
+      "window": 0
+    },
+    {
+      "text": "s.",
+      "start": 20.83,
+      "end": 21.0,
+      "channel": 2,
+      "window": 0
+    }
+  ],
+  "diarization": [
+    {
+      "channel": 0,
+      "window": 0,
+      "start": 0.34,
+      "end": 0.86
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 0.83,
+      "end": 1.26
+    },
+    {
+      "channel": 0,
+      "window": 0,
+      "start": 1.17,
+      "end": 2.9
+    },
+    {
+      "channel": 2,
+      "window": 0,
+      "start": 2.68,
+      "end": 3.68
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 4.95,
+      "end": 5.41
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 5.66,
+      "end": 10.6
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 11.37,
+      "end": 11.97
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 13.21,
+      "end": 15.06
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 15.45,
+      "end": 17.17
+    },
+    {
+      "channel": 2,
+      "window": 0,
+      "start": 17.37,
+      "end": 17.91
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 17.95,
+      "end": 19.06
+    },
+    {
+      "channel": 1,
+      "window": 0,
+      "start": 19.76,
+      "end": 21.0
+    },
+    {
+      "channel": 2,
+      "window": 0,
+      "start": 20.83,
+      "end": 21.0
+    }
+  ],
+  "warnings": [],
+  "turns": [
+    {
+      "window": 0,
+      "channel": 0,
+      "first": 0,
+      "stop": 9,
+      "word_indices": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "start": 0.34,
+      "end": 2.9,
+      "segments": [
+        {
+          "start": 0.34,
+          "end": 2.9,
+          "first": 0,
+          "stop": 9,
+          "word_indices": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "caption": null
+        }
+      ]
+    },
+    {
+      "window": 0,
+      "channel": 1,
+      "first": 1,
+      "stop": 2,
+      "word_indices": [
+        1
+      ],
+      "start": 0.83,
+      "end": 1.26,
+      "segments": [
+        {
+          "start": 0.83,
+          "end": 1.26,
+          "first": 1,
+          "stop": 2,
+          "word_indices": [
+            1
+          ],
+          "caption": null,
+          "caption_status": "too_short"
+        }
+      ]
+    },
+    {
+      "window": 0,
+      "channel": 2,
+      "first": 9,
+      "stop": 11,
+      "word_indices": [
+        9,
+        10
+      ],
+      "start": 2.68,
+      "end": 3.68,
+      "segments": [
+        {
+          "start": 2.68,
+          "end": 3.68,
+          "first": 9,
+          "stop": 11,
+          "word_indices": [
+            9,
+            10
+          ],
+          "caption": null,
+          "caption_status": "too_short"
+        }
+      ]
+    },
+    {
+      "window": 0,
+      "channel": 1,
+      "first": 11,
+      "stop": 49,
+      "word_indices": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "start": 4.95,
+      "end": 17.17,
+      "segments": [
+        {
+          "start": 4.95,
+          "end": 11.97,
+          "first": 11,
+          "stop": 35,
+          "word_indices": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ],
+          "caption": null
+        },
+        {
+          "start": 13.1749,
+          "end": 17.17,
+          "first": 35,
+          "stop": 49,
+          "word_indices": [
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48
+          ],
+          "caption": null
+        }
+      ]
+    },
+    {
+      "window": 0,
+      "channel": 2,
+      "first": 49,
+      "stop": 50,
+      "word_indices": [
+        49
+      ],
+      "start": 17.37,
+      "end": 17.91,
+      "segments": [
+        {
+          "start": 17.37,
+          "end": 17.91,
+          "first": 49,
+          "stop": 50,
+          "word_indices": [
+            49
+          ],
+          "caption": null,
+          "caption_status": "too_short"
+        }
+      ]
+    },
+    {
+      "window": 0,
+      "channel": 1,
+      "first": 50,
+      "stop": 59,
+      "word_indices": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58
+      ],
+      "start": 17.95,
+      "end": 21.0,
+      "segments": [
+        {
+          "start": 17.95,
+          "end": 21.0,
+          "first": 50,
+          "stop": 59,
+          "word_indices": [
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58
+          ],
+          "caption": null
+        }
+      ]
+    },
+    {
+      "window": 0,
+      "channel": 2,
+      "first": 59,
+      "stop": 60,
+      "word_indices": [
+        59
+      ],
+      "start": 20.83,
+      "end": 21.0,
+      "segments": [
+        {
+          "start": 20.83,
+          "end": 21.0,
+          "first": 59,
+          "stop": 60,
+          "word_indices": [
+            59
+          ],
+          "caption": null,
+          "caption_status": "too_short"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "start": 0.84,
+      "end": 1.08
+    },
+    {
+      "start": 2.68,
+      "end": 4.96
+    },
+    {
+      "start": 10.92,
+      "end": 11.06
+    },
+    {
+      "start": 11.2,
+      "end": 11.24
+    },
+    {
+      "start": 11.6,
+      "end": 11.62
+    },
+    {
+      "start": 17.26,
+      "end": 17.8
+    }
+  ],
+  "id": "meeting-3"
+}
