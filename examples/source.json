@@ -1,0 +1,65 @@
+{
+  "source": "https://huggingface.co/datasets/FluidInference/ami-corpus-mirror/tree/722d8891643e1e4dc62cfd0d198fa05a1646c3cc",
+  "credit": "AMI Consortium, University of Edinburgh",
+  "license": "CC BY 4.0",
+  "changes": "Continuous time crops; lossless FLAC inputs, MP3 listening copies.",
+  "clips": [
+    {
+      "file": "enrollment-B.flac",
+      "meeting": "ES2004b",
+      "start": 67,
+      "end": 73,
+      "channel": "B"
+    },
+    {
+      "file": "meeting-2.flac",
+      "meeting": "ES2004a",
+      "start": 20,
+      "end": 36,
+      "annotated_participants": [
+        "B",
+        "D"
+      ],
+      "roster": [
+        "Guest-B"
+      ]
+    },
+    {
+      "file": "meeting-3.flac",
+      "meeting": "ES2004a",
+      "start": 968,
+      "end": 989,
+      "annotated_participants": [
+        "B",
+        "C",
+        "D"
+      ],
+      "roster": [
+        "Guest-B"
+      ]
+    },
+    {
+      "file": "enrollment-A.flac",
+      "meeting": "ES2004b",
+      "start": 620,
+      "end": 626,
+      "channel": "A"
+    },
+    {
+      "file": "meeting-4.flac",
+      "meeting": "ES2004a",
+      "start": 350,
+      "end": 378,
+      "annotated_participants": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "roster": [
+        "Guest-A",
+        "Guest-B"
+      ]
+    }
+  ]
+}

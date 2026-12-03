@@ -1,0 +1,11 @@
+torch==2.9.1
+torchaudio==2.9.1
+transformers @ git+https://github.com/huggingface/transformers.git@539b6c4e16c3dc36a4cb26509269a22a96163029
+accelerate
+peft
+onnxruntime
+kaldi-native-fbank
+PyYAML
+safetensors
+soundfile>=0.13
+scipy

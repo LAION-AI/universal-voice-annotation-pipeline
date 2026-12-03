@@ -1,0 +1,16 @@
+[build-system]
+requires=["setuptools>=68"]
+build-backend="setuptools.build_meta"
+
+[project]
+name="universal-voice-annotation"
+version="0.1.0"
+description="Batch audio transcription, open-set speaker verification and expressive performance captions"
+requires-python=">=3.10"
+dependencies=["numpy","scipy","soundfile>=0.13"]
+
+[project.scripts]
+voice-annotate="voice_annotation.__main__:main"
+
+[tool.setuptools]
+packages=["voice_annotation"]
