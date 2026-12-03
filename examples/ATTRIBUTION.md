@@ -1,0 +1,7 @@
+# Listening example credits
+
+The original audio and manual annotations are from the AMI Meeting Corpus, AMI Consortium / University of Edinburgh. Jean Carletta and colleagues describe the collection in *The AMI Meeting Corpus: A Pre-announcement*, MLMI 2005. The public signal and transcription license is Creative Commons Attribution 4.0 International. [Official download and terms](https://groups.inf.ed.ac.uk/ami/download/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Pinned mirror](https://huggingface.co/datasets/FluidInference/ami-corpus-mirror/tree/722d8891643e1e4dc62cfd0d198fa05a1646c3cc)
+
+The three target files contain continuous crops of the headset mix from ES2004a. The two enrollment clips come from clear single-speaker passages in ES2004b. The published changes are time cropping, lossless FLAC packaging and MP3 encoding for listening. The Guest labels are temporary aliases. Machine predictions and listening examples do not imply endorsement. Exact source intervals and the annotated participant channels are recorded in [source.json](source.json).
+
+To rebuild the files, download the mirror's two WAV files and public annotation ZIP into one directory and run `python scripts/prepare_ami.py path/to/ami examples`. The selection reads manual word boundaries and vocal-sound tags before inference. The models receive the cropped waveforms and the enrollment roster only.

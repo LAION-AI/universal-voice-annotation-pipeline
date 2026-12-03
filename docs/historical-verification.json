@@ -1,0 +1,287 @@
+{
+  "source": "English VoxCeleb synthetic conversation experiment, December 2026",
+  "boundary_method": "125 ms digital silence",
+  "calibration_episodes": 120,
+  "held_out_episodes": 320,
+  "segmentation": {
+    "blind_segments": 1231,
+    "oracle_turns": 1230,
+    "equal_counts": 319
+  },
+  "chosen": "r34 AS-Norm QMF+r293 AS-Norm QMF+sim100 AS-Norm QMF+w2v AS-Norm QMF",
+  "anonymous_cosine": 0.27499999999999997,
+  "baseline": {
+    "turns": 1230,
+    "exact_known": 766,
+    "known": 807,
+    "correct_unknown": 406,
+    "unknown": 423,
+    "correct_unknown_enrolled": 316,
+    "unknown_enrolled": 333,
+    "exact_label": 1145,
+    "complete": 261,
+    "episodes": 320,
+    "known_rate": 0.9491945477075588,
+    "reject_rate": 0.948948948948949,
+    "balanced": 0.9490717483282539
+  },
+  "by_roster": {
+    "0": {
+      "turns": 90,
+      "exact_known": 0,
+      "known": 0,
+      "correct_unknown": 90,
+      "unknown": 90,
+      "correct_unknown_enrolled": 0,
+      "unknown_enrolled": 0,
+      "exact_label": 87,
+      "complete": 33,
+      "episodes": 36,
+      "known_rate": 0,
+      "reject_rate": 0,
+      "balanced": 0.0
+    },
+    "1": {
+      "turns": 86,
+      "exact_known": 32,
+      "known": 33,
+      "correct_unknown": 48,
+      "unknown": 53,
+      "correct_unknown_enrolled": 48,
+      "unknown_enrolled": 53,
+      "exact_label": 78,
+      "complete": 30,
+      "episodes": 36,
+      "known_rate": 0.9696969696969697,
+      "reject_rate": 0.9056603773584906,
+      "balanced": 0.9376786735277302
+    },
+    "2": {
+      "turns": 87,
+      "exact_known": 54,
+      "known": 57,
+      "correct_unknown": 30,
+      "unknown": 30,
+      "correct_unknown_enrolled": 30,
+      "unknown_enrolled": 30,
+      "exact_label": 83,
+      "complete": 34,
+      "episodes": 36,
+      "known_rate": 0.9473684210526315,
+      "reject_rate": 1.0,
+      "balanced": 0.9736842105263157
+    },
+    "3": {
+      "turns": 117,
+      "exact_known": 65,
+      "known": 71,
+      "correct_unknown": 43,
+      "unknown": 46,
+      "correct_unknown_enrolled": 43,
+      "unknown_enrolled": 46,
+      "exact_label": 105,
+      "complete": 28,
+      "episodes": 36,
+      "known_rate": 0.9154929577464789,
+      "reject_rate": 0.9347826086956522,
+      "balanced": 0.9251377832210655
+    },
+    "4": {
+      "turns": 144,
+      "exact_known": 90,
+      "known": 94,
+      "correct_unknown": 50,
+      "unknown": 50,
+      "correct_unknown_enrolled": 50,
+      "unknown_enrolled": 50,
+      "exact_label": 138,
+      "complete": 30,
+      "episodes": 36,
+      "known_rate": 0.9574468085106383,
+      "reject_rate": 1.0,
+      "balanced": 0.9787234042553192
+    },
+    "5": {
+      "turns": 162,
+      "exact_known": 114,
+      "known": 120,
+      "correct_unknown": 42,
+      "unknown": 42,
+      "correct_unknown_enrolled": 42,
+      "unknown_enrolled": 42,
+      "exact_label": 149,
+      "complete": 29,
+      "episodes": 35,
+      "known_rate": 0.95,
+      "reject_rate": 1.0,
+      "balanced": 0.975
+    },
+    "6": {
+      "turns": 141,
+      "exact_known": 93,
+      "known": 100,
+      "correct_unknown": 38,
+      "unknown": 41,
+      "correct_unknown_enrolled": 38,
+      "unknown_enrolled": 41,
+      "exact_label": 127,
+      "complete": 27,
+      "episodes": 35,
+      "known_rate": 0.93,
+      "reject_rate": 0.926829268292683,
+      "balanced": 0.9284146341463415
+    },
+    "7": {
+      "turns": 189,
+      "exact_known": 156,
+      "known": 165,
+      "correct_unknown": 23,
+      "unknown": 24,
+      "correct_unknown_enrolled": 23,
+      "unknown_enrolled": 24,
+      "exact_label": 177,
+      "complete": 25,
+      "episodes": 35,
+      "known_rate": 0.9454545454545454,
+      "reject_rate": 0.9583333333333334,
+      "balanced": 0.9518939393939394
+    },
+    "8": {
+      "turns": 214,
+      "exact_known": 162,
+      "known": 167,
+      "correct_unknown": 42,
+      "unknown": 47,
+      "correct_unknown_enrolled": 42,
+      "unknown_enrolled": 47,
+      "exact_label": 201,
+      "complete": 25,
+      "episodes": 35,
+      "known_rate": 0.9700598802395209,
+      "reject_rate": 0.8936170212765957,
+      "balanced": 0.9318384507580584
+    }
+  },
+  "conditions": {
+    "r34": {
+      "calibration_balanced": 0.9102086438152012,
+      "threshold": 0.30000000000000004,
+      "margin": 0.0,
+      "test_known": 0.8773234200743495,
+      "test_reject": 0.933933933933934,
+      "test_balanced": 0.9056286770041417
+    },
+    "r293": {
+      "calibration_balanced": 0.9438648782911079,
+      "threshold": 0.32000000000000006,
+      "margin": 0.05,
+      "test_known": 0.8649318463444857,
+      "test_reject": 0.9519519519519519,
+      "test_balanced": 0.9084418991482188
+    },
+    "sim100": {
+      "calibration_balanced": 0.9432439145553899,
+      "threshold": 0.32000000000000006,
+      "margin": 0.0,
+      "test_known": 0.9144981412639405,
+      "test_reject": 0.9579579579579579,
+      "test_balanced": 0.9362280496109492
+    },
+    "w2v": {
+      "calibration_balanced": 0.9198956780923995,
+      "threshold": 0.32000000000000006,
+      "margin": 0.0,
+      "test_known": 0.9045848822800495,
+      "test_reject": 0.918918918918919,
+      "test_balanced": 0.9117519005994843
+    },
+    "r34+r293+sim100+w2v": {
+      "calibration_balanced": 0.9608792846497765,
+      "threshold": 0.28,
+      "margin": 0.0,
+      "test_known": 0.9330855018587361,
+      "test_reject": 0.924924924924925,
+      "test_balanced": 0.9290052133918305
+    },
+    "r34 AS-Norm": {
+      "calibration_balanced": 0.906855439642325,
+      "threshold": 2.0,
+      "margin": 0.0,
+      "test_known": 0.8822800495662949,
+      "test_reject": 0.9159159159159159,
+      "test_balanced": 0.8990979827411054
+    },
+    "r34 AS-Norm QMF": {
+      "calibration_balanced": 0.9451068057625435,
+      "threshold": 0.5,
+      "margin": 0.75,
+      "test_known": 0.9244114002478315,
+      "test_reject": 0.8768768768768769,
+      "test_balanced": 0.9006441385623543
+    },
+    "r293 AS-Norm": {
+      "calibration_balanced": 0.9287133631395927,
+      "threshold": 2.0,
+      "margin": 0.0,
+      "test_known": 0.8946716232961586,
+      "test_reject": 0.9039039039039038,
+      "test_balanced": 0.8992877636000312
+    },
+    "r293 AS-Norm QMF": {
+      "calibration_balanced": 0.9596373571783408,
+      "threshold": 0.75,
+      "margin": 0.0,
+      "test_known": 0.9169764560099133,
+      "test_reject": 0.9009009009009009,
+      "test_balanced": 0.9089386784554071
+    },
+    "sim100 AS-Norm": {
+      "calibration_balanced": 0.9341778440139097,
+      "threshold": 2.5,
+      "margin": 0.0,
+      "test_known": 0.9244114002478315,
+      "test_reject": 0.9009009009009009,
+      "test_balanced": 0.9126561505743662
+    },
+    "sim100 AS-Norm QMF": {
+      "calibration_balanced": 0.9520615996025832,
+      "threshold": 1.0,
+      "margin": 0.0,
+      "test_known": 0.9318463444857497,
+      "test_reject": 0.9459459459459459,
+      "test_balanced": 0.9388961452158477
+    },
+    "w2v AS-Norm": {
+      "calibration_balanced": 0.9095876800794833,
+      "threshold": 2.25,
+      "margin": 0.0,
+      "test_known": 0.9058240396530359,
+      "test_reject": 0.8798798798798799,
+      "test_balanced": 0.8928519597664579
+    },
+    "w2v AS-Norm QMF": {
+      "calibration_balanced": 0.9220069547938401,
+      "threshold": 1.0,
+      "margin": 0.0,
+      "test_known": 0.9306071871127634,
+      "test_reject": 0.9219219219219219,
+      "test_balanced": 0.9262645545173427
+    },
+    "r34 AS-Norm+r293 AS-Norm+sim100 AS-Norm+w2v AS-Norm": {
+      "calibration_balanced": 0.958147044212618,
+      "threshold": 1.75,
+      "margin": 0.0,
+      "test_known": 0.9355638166047088,
+      "test_reject": 0.8888888888888888,
+      "test_balanced": 0.9122263527467989
+    },
+    "r34 AS-Norm QMF+r293 AS-Norm QMF+sim100 AS-Norm QMF+w2v AS-Norm QMF": {
+      "calibration_balanced": 0.973919523099851,
+      "threshold": 0.75,
+      "margin": 0.0,
+      "test_known": 0.9491945477075588,
+      "test_reject": 0.948948948948949,
+      "test_balanced": 0.9490717483282539
+    }
+  }
+}
