@@ -68,7 +68,7 @@ The fit command writes `runs/speaker-replay/calibration.npz`; point the `calibra
 
 For each predicted turn, intersect its full interval with human-annotated AMI word spans and sum each participant’s speech duration. A manual reference is usable when one participant contributes at least 0.4 seconds of speech and at least 80% of the total annotated speech duration in the turn. Other intervals are counted explicitly as ambiguous. This rule scores turns even when the verifier has too little uncontested audio to name anyone. It evaluates roster assignment on the selected excerpts; it does not measure word error rate, full diarization error or caption accuracy.
 
-| Outcome | Public four-way cosine verifier | Reconstructed AS-Norm/QMF |
+| Outcome | Public four-way cosine verifier | Reconstructed AS-Norm/QMF | Reconstructed AS-Norm/QMF |
 | --- | ---: | ---: |
 | Enrolled participant named correctly | 2 | 2 |
 | Enrolled participant left anonymous | 0 | 0 |
