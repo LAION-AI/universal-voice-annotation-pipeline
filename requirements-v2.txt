@@ -1,0 +1,17 @@
+# Single-environment dependencies for the Default v2 Best-Practice Pipeline
+# (Nemotron-3.5 DoRA-128 v2 + EARS-Medium Gate + PyAnnote 3.1 Boundaries + Round-4 C4 Speaker Ensemble)
+torch>=2.4
+torchaudio>=2.4
+transformers>=4.49
+peft>=0.13
+accelerate>=0.34
+safetensors>=0.4
+huggingface-hub>=0.26
+numpy>=1.26
+scipy>=1.12
+scikit-learn>=1.4
+soundfile>=0.13
+pyyaml>=6.0
+kaldi-native-fbank>=1.20
+onnxruntime-gpu>=1.18
+pyannote.audio>=3.1

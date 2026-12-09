@@ -1,325 +1,166 @@
 # Universal Voice Annotation Pipeline
 
-Turn a collection of recordings into **time-aligned transcripts with optional speaker names and English performance captions**. Supply a short reference recording for each person you want the system to recognize. A turn that fails verification keeps an anonymous label such as `Unknown 1`. You can also run the entire pipeline with an empty roster.
+**Turn any 1-to-60+ minute audio recording** — podcasts, films, audio dramas, interviews, or meetings, even with **loud background music, sound effects, overlapping speech, whispers, crying, screaming, and 8–30 speakers** — into a single, richly annotated, time-aligned transcript containing:
 
-The transcriber is the unmodified NVIDIA Nemotron 3.5 Transcribe 30B-A4B checkpoint. Four WeSpeaker encoders handle identity. Humaneness Ears Medium locates vocal bursts. Three task-specific adapters on a shared MOSS-Audio-8B-Instruct generate the descriptions. This modular pipeline gives researchers a baseline to compare with a single expressive ASR fine-tune.
+- **Accurate spoken text** with **word-level timestamps** (`word<start–end>`) across 5 languages (`EN / DE / FR / ES / NL`)
+- **Globally consistent speaker IDs** (`Speaker 1 .. Speaker K`, or real names via optional voice enrollment) — if someone whispers at minute 2 and screams at minute 45, the pipeline recognizes it is the **same person** without needing to know how many speakers exist in advance
+- **English voice & emotion/delivery captions** (`[FULL CAPTION]` and per-sentence `[SEGMENT CAPTION]`)
+- **Acoustically verified vocal bursts** (`[VOCAL BURST: start–end | description]` — laughs, sighs, gasps, sobs, chuckles — double-checked against a dedicated audio detector so hallucinated bursts are filtered out)
 
-| What you need | Where to go |
-| --- | --- |
-| Listen to real conversations with two, three or four participants | [Open the listening gallery](https://laion-ai.github.io/universal-voice-annotation-pipeline/) · [Examples and source intervals](examples/source.json) · [Audio credits](examples/ATTRIBUTION.md) |
-| Run your own audio on one GPU or several | [Quick start](#quick-start) · [Batching and resumability](docs/operation.md) |
-| Understand how the roster, rejection and recurring unknowns work | [Speaker verification and the 320-conversation experiment](docs/speaker-verification.md) |
-| Look up a model revision, audio format or output field | [Components and outputs](docs/components.md) · [Pinned downloader](scripts/fetch_models.py) |
-| Repeat the throughput experiment | [Benchmark protocol](docs/benchmark.md) |
+---
 
-## Listen to the meeting examples
+### Interactive Live Demos & Open Hugging Face Releases
 
-[Open the listening gallery](https://laion-ai.github.io/universal-voice-annotation-pipeline/) for the target audio, reference players and timestamped predictions. The [standalone HTML download](https://raw.githubusercontent.com/LAION-AI/universal-voice-annotation-pipeline/main/docs/index.html) embeds the MP3s for offline listening. The [alignment files](examples/alignment) preserve the observed ASR channels, words and detector events independently of speaker naming.
+Click any link below to **listen to full 30-minute noisy multi-speaker recordings** and inspect live synchronized predictions right in your browser:
 
-These are continuous headset-mix excerpts from one AMI meeting. Participant counts come from the human word annotations. Inference receives the audio and the supplied reference clips. The source annotations also make it possible to check where diarization merges two speakers or splits a short interjection. [AMI Meeting Corpus](https://groups.inf.ed.ac.uk/ami/download/) · [Selection script](scripts/prepare_ami.py)
-
-Each audio link has a transcript excerpt and its predicted director caption. Expand the example for the complete transcript, voice captions, segment directions and vocal bursts. Times are seconds from the start of the clip. Speaker names use the default four-model cosine verifier, and an anonymous label such as `Unknown 1` applies only within that recording.
-
-### Two participants · 16 seconds
-
-[Listen in the player](https://projects.laion.ai/universal-voice-annotation-pipeline/#meeting-2) · [MP3](examples/meeting-2.mp3) · [Prediction JSON](examples/predictions/meeting-2.json) · [Calibrated verifier JSON](examples/predictions-calibrated/meeting-2.json)
-
-Reference audio was supplied for **Guest-B**.
-
-> **0.00–3.76 s · Guest-B**
->
-> Fine, am I supposed to be standing up there?
->
-> *Director caption* — Ask with polite, slightly hesitant confusion and a rising question inflection.
-
-<details>
-<summary>Read all 5 predicted turns and 2 vocal bursts</summary>
-
-**0.00–3.76 s · Guest-B**
-
-*Voice caption* — A single speaker with a young-adult, feminine-coded vocal presentation speaks in a casual, conversational General American accent. The voice has a natural, balanced timbre with moderate warmth, clear oral resonance, and minimal roughness. The delivery is unhurried and relaxed, marked by a slight pause and a subtle, quiet chuckle between the initial acknowledgment and the subsequent question. The tone conveys mild confusion, amusement, and polite inquiry, sounding completely spontaneous and lived-in. The recording is clean with minimal room ambience.
-
-- **0.00–3.76 s** · *Director caption* — Ask with polite, slightly hesitant confusion and a rising question inflection.
-  <br>**Speech** — Fine, am I supposed to be standing up there?
-
-**5.12–6.54 s · Guest-B**
-
-*Voice caption* — A feminine-coded, young-adult speaker delivers a short instructional remark in British English with a calm, conversational tone. The voice is clear, bright, and well-balanced, centered in the mezzo-soprano register with prominent oral resonance and subtle head lift. Articulation is crisp and effortless, moving at a steady, natural tempo with smooth phrasing and no audible disfluency. The emotional state is neutral and task-focused, reflecting mild concentration and practical engagement without heightened arousal or dramatic inflection. The recording is technically clean and close-mic'd, with negligible background ambience and no non-speech vocal bursts.
-
-- **5.12–6.54 s** · **Speech** — So we've got both of these clipped on.
-
-**9.09–12.48 s · Unknown 1**
-
-*Voice caption* — A brief, highly natural conversational exchange between two speakers with British English accents. The primary speaker presents a young-adult feminine-coded voice with a bright, clear, and slightly playful tone. The dialogue begins with a light, curious question delivered with rising intonation, followed by a brief, amused chuckle and a quick, casual confirmation. The pacing is brisk and spontaneous, with clean articulation and balanced oral resonance. The recording is clear with minimal background noise, capturing an authentic, unscripted moment of friendly banter.
-
-- **9.09–12.48 s** · *Director caption* — Speak in a hushed, conspiratorial whisper with a quick giggle.
-  <br>**Speech** — She gonna answer me or not, right? Both of them, okay?
-
-**9.85–10.41 s · Unknown 2**
-
-*Voice caption* — A single young-adult feminine-coded speaker delivers a brief, casual conversational agreement in General American English. The vocal delivery is natural, relaxed, and clear, featuring balanced oral and forward mask resonance with moderate brightness and healthy harmonicity. The pitch sits comfortably in a mezzo-soprano register with a subtle, friendly upward inflection on the final word. The pacing is standard and fluent, showing no audible disfluency or cognitive hesitation. The emotional tone is mildly positive, cooperative, and content, conveying simple agreement or acknowledgment. The recording is clean and dry with negligible background noise and balanced studio presence.
-
-- **9.85–10.41 s** · **Speech** — Yeah, I've got,
-
-**14.24–14.65 s · Unknown 3**
-
-*Voice caption* — A single feminine-coded speaker, sounding like a young adult, utters a brief, quiet affirmative acknowledgment. The vocal delivery is soft, intimate, and slightly breathy, characterized by a gentle attack and a warm, balanced resonance centered in the oral and head cavities. The pitch is relatively restrained and low in arousal, conveying a calm, content, and slightly contemplative state. The recording is clean and dry with minimal background noise, capturing a natural, unforced conversational response.
-
-- **14.24–14.65 s** · **Speech** — yes.
-
-**Predicted vocal bursts**
-
-| Time | Assigned speaker | Burst caption |
+| Resource | What You Can Explore | Link |
 | --- | --- | --- |
-| 10.38–11.64 s | Unattributed | Soft, quiet chuckle expressing mild amusement and relief. |
-| 11.72–12.66 s | Unknown 1 | Soft, quiet chuckle blending naturally into amused conversational speech. |
+| **🎬 30-Min Full-Pipeline Explorer Space** | Listen to 30-min 8-speaker & 30-speaker soundscapes with **live synchronized transcripts, emotions, EARS-verified bursts & global speaker timelines** | [**Open Explorer Space**](https://huggingface.co/spaces/laion/LongDiarBench-30m-Speaker-Ensemble-Explorer) |
+| **🎙️ Expressive ASR & EARS-Gate Showcase** | Interactive comparison of `Nemotron-3.5 DoRA-128 v2` + `EARS-Medium Gate` across 5 languages & 32 emotions | [**Open ASR Showcase**](https://huggingface.co/spaces/laion/Nemotron-3.5-Transcribe-Expressive-Explorer) |
+| **🧠 DoRA-128 v2 Adapter Weights** | Download `Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2` (Epoch 1 default + Epoch 2) | [**HF Model Repo**](https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2) |
+| **📦 LongDiarBench-30m Benchmark Dataset** | All `12 × 30 min` (`6.0 hours`) FLAC recordings, ground truth, 14-encoder benchmarks & E2E results | [**HF Dataset Repo**](https://huggingface.co/datasets/laion/LongDiarBench-30m-Expressive) |
+| **🎧 Legacy v1 AMI Listening Gallery** | Original modular v1 baseline (`Base Nemotron + MOSS-Audio-8B`) on AMI meeting clips | [**Open Legacy Gallery**](https://laion-ai.github.io/universal-voice-annotation-pipeline/) |
 
-</details>
+---
 
-### Three participants · 21 seconds
+## How the Default v2 Pipeline Works (Plain-English Overview)
 
-[Listen in the player](https://projects.laion.ai/universal-voice-annotation-pipeline/#meeting-3) · [MP3](examples/meeting-3.mp3) · [Prediction JSON](examples/predictions/meeting-3.json) · [Calibrated verifier JSON](examples/predictions-calibrated/meeting-3.json)
+Think of annotating a 60-minute audio drama as a job for **four specialists working in sequence** — all inside **one single Python environment** (no more dual-venv MOSS conflicts!):
 
-Reference audio was supplied for **Guest-B**.
+```mermaid
+flowchart LR
+    A["🎵 Raw Audio<br/>(up to 60+ min<br/>music + SFX + overlaps)"] --> B["1. Expressive Transcriber<br/>Nemotron-3.5 + DoRA-128 v2 Ep1<br/>45s chunks · T=0.4 · top_p=0.95<br/>Words + Timestamps + Emotions + Bursts"]
+    B --> C["2. Burst Verifier<br/>EARS-Medium Acoustic Gate<br/>50 Hz audio check + NMS<br/>Drops hallucinated micro-bursts"]
+    A --> D["3. Boundary Scissors<br/>PyAnnote 3.1 Segmentation ONLY<br/>(~22s / 30m · discards PyA clustering)<br/>or zero-PyAnnote DoRA-PauseSplit"]
+    D --> E["4. Global Voice Detective<br/>Round-4 4-Model C4 Ensemble<br/>W2V-BERT 2.0 + ReDimNet-B6 + M + SimAM-100<br/>LOO-vMF-BIC + Repulsion + Spherical EM + CL"]
+    C --> F["5. Timeline Merger<br/>Maps words, emotions & verified bursts<br/>onto global Speaker 1..K (or Roster Names)"]
+    E --> F
+    F --> G["📄 Structured JSON +<br/>Readable 60-Min Script"]
+```
 
-> **17.95–21.00 s · Guest-B**
->
-> And I get to do another fantastic Powerpoint presentation.
->
-> *Director caption* — Speak with dry, deadpan British sarcasm and a flat pitch contour.
+Why split the work like this instead of using one single model?
 
-<details>
-<summary>Read all 7 predicted turns and 6 vocal bursts</summary>
+1. **Stage 1 — Expressive Transcriber (`Nemotron-3.5 + DoRA-128 v2 Ep1`):** Reads the audio in `45 s` windows and writes out every spoken word with exact start/end times, emotion/delivery directions, and candidate vocal bursts. Even through ~11 dB background music and 40% overlapping speech, it hears **90.5%** of all spoken speech.
+2. **Stage 2 — Acoustic Burst Verifier (`EARS-Medium Gate`):** Large audio-LLMs occasionally hallucinate or spam tiny laughs/sniffs during chaotic overlaps. `EARS-Medium` listens directly to the waveform at 50 Hz and keeps **only bursts backed by real acoustic evidence** — keeping DoRA's rich descriptions while removing burst spam.
+3. **Stage 3 — The Scissors (`PyAnnote 3.1 Segmentation`, or pure `DoRA-PauseSplit`):** Because `DoRA-v2` was trained on 1–2-speaker clips, its raw `Speaker 1/2` headers merge multiple voices when 4–6 actors talk rapidly inside 45 seconds. Running `PyAnnote 3.1` **purely for speech boundaries** (~22 s per 30 min) — and throwing away PyAnnote's weak speaker clustering — gives crisp single-speaker cuts. *(No PyAnnote token? Use `--boundary-mode dora-split` to cut purely at DoRA's own pauses & segment captions!)*
+4. **Stage 4 — The Voice Detective (`Round-4 4-Model C4 Ensemble`):** Extracts voice fingerprints from every non-overlapping speech span using **4 complementary neural speaker models across 3 architecture families** (`W2V-BERT 2.0 MFA`, `ReDimNet-B6`, multilingual `ReDimNet-M`, `SimAM-ResNet100`), then discovers the unknown number of speakers `K` automatically via **Leave-One-Out `vMF-BIC` + Inter-Centroid Repulsion + Overlap Cannot-Link**.
 
-**0.34–2.90 s · Unknown 1**
+> **Want every single formula, temperature, threshold, and pinned model revision?**  
+> Read the complete step-by-step reproducibility guide: [**`docs/v2-pipeline-guide.md`**](docs/v2-pipeline-guide.md)
 
-*Voice caption* — A feminine-coded, young-adult speaker delivers a brief, polite conversational remark in British English. The voice is clear, bright, and resonant with balanced oral and mask placement, maintaining a warm and friendly tone. The delivery is brisk yet natural, characterized by an apologetic and slightly amused inflection as she acknowledges stepping on someone's territory. The recording is clean and well-balanced with minimal background noise, conveying high naturalness and genuine interpersonal engagement.
+---
 
-- **0.34–2.90 s** · *Director caption* — Apologize with a warm, self-effacing smile and brisk pace.
-  <br>**Speech** — Produced. Sorry, I'm treading on your territory, Guy.
+## Why This Pipeline Wins — Evaluations Explained for Everyone
 
-**0.83–1.26 s · Unknown 2**
+We tested **every design decision** with strict blind evaluations and zero test-set peeking. Full tables for all 14 speaker encoders, 30+ clustering methods, and all blind audio-judge rounds live in [**`docs/benchmarks-and-evaluations.md`**](docs/benchmarks-and-evaluations.md).
 
-*Voice caption* — Ahem
+### 1. Expressive Transcription, Emotions & Vocal Bursts (Blind Audio-Judge)
 
-- **0.83–1.26 s** · **Speech** — Yeah,
+How do you fairly grade emotion captions and vocal bursts when no simple string metric captures *"did the actor really whisper nervously here?"*? We ran **5 parallel multimodal Audio-Judge agents** that listened natively to **20 blind, diverse 45–50 s recordings** (5 languages: EN/DE/FR/ES/NL, 32 extreme acting emotions, 19/20 overlapping dialogues) with randomized A/B order (`0–5` scale):
 
-**2.68–3.68 s · Unknown 3**
+| Model / Recipe | ASR Accuracy | Word Timestamps | Segment Captions | Burst Detection | Stability (No Loops) | Heavy Collapses (`<2.0`) | Overall Quality |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| LoRA-128 v1 (Legacy Fine-Tune) | 2.97 | 2.71 | 2.67 | 2.54 | 3.19 | 5 / 20 | 2.61 |
+| DoRA-128 v1 (`T=0.4`) | 3.48 | 3.15 | 2.80 | 3.03 | 3.70 | 3 / 20 | 2.73 |
+| **★ DoRA-128 v2 Epoch 1 (`T=0.4`)** | **4.38** | **4.15** | **3.90** | **3.78** | **4.20** | **0 / 20** | **4.00** *(18–1–1 vs v1!)* |
+| **★ DoRA-128 v2 Ep1 + EARS-Medium Gate** *(Default)* | **4.08** *(3-way)* | **3.98** | **3.73** | **4.30** *(+0.52!)* | **4.60** | **0 / 20** | **#1 Overall** *(beats Ep2 `T=0.2` & `T=0.65`)* |
 
-*Voice caption* — A single young-adult-sounding masculine-coded voice produces a brief, low-energy Japanese phrase followed by a soft, breathy chuckle. The vocal timbre is grounded in a baritone register with noticeable chest resonance, balanced warmth, and a slight natural grain. The delivery is casual, understated, and conversational, conveying mild amusement and relaxed contentment. The recording is clean and dry with minimal background noise, and the trailing chuckle blends organically into the end of the utterance.
+- **In plain English:** Upgrading to `DoRA-128 v2 Ep1` eliminated transcription collapses (`3/20 → 0/20`) and jumped ASR accuracy by **+0.90 points** (`3.48 → 4.38 / 5.0`). Adding the `EARS-Medium Gate` then pushed vocal-burst quality to **4.30 / 5.0** and stability to **4.60 / 5.0**. On 3 hours of noisy 30-minute audio dramas (`241` chunks), `DoRA-v2 Ep1` achieved **90.5% speech recall** (vs. PyAnnote 3.1's `63.1%`) with only `2.5%` chunks hitting the token cap.
 
-- **2.68–3.68 s** · **Speech** — No, yeah,
+### 2. Long-Audio Unknown-`K` Speaker Identification (`LongDiarBench-30m`, 6.0 Hours)
 
-**4.95–17.17 s · Guest-B**
+We built [**LongDiarBench-30m-Expressive**](https://huggingface.co/datasets/laion/LongDiarBench-30m-Expressive): **12 realistic 30-minute audio dramas** (6 Dev for tuning, 6 strictly unseen Held-Out Test with disjoint unseen 8-speaker voices, disjoint instrumental music, disjoint AudioSet SFX, ~11 dB SNR, 40 extreme emotions, and 28–43% overlapping turns — half with **8 speakers**, half with **30 speakers**).
 
-*Voice caption* — A single speaker with a young-adult feminine-coded voice speaks in a natural, casual British English accent. The delivery is conversational, relaxed, and mildly contemplative, characterized by a moderate tempo, natural phrasing, and clear articulation. The vocal timbre is warm and balanced with predominantly oral and forward mask resonance, maintaining a low-to-moderate arousal level and neutral-to-content emotional valence. The speaker exhibits slight cognitive processing through natural hesitations and filler words ('um', 'right', 'I think'), but the overall flow remains smooth and coherent. The recording is clean with minimal room ambience, capturing an authentic, unscripted workplace or meeting wrap-up.
+To stay 100% scientifically honest, we separate **two benchmark tracks**:
+- **Track 2 — True End-to-End (ZERO Oracle Boundaries):** Raw 30-minute audio in → predicted segments & speakers out. *This is what happens in real life.*
+- **Track 1 — Oracle Turn Boundaries:** Gives every clustering algorithm the exact same ground-truth speech cuts so we can see how strong the **Voice Detective** alone is.
 
-- **4.95–11.97 s** · *Director caption* — Conclude a meeting casually with a relaxed, matter-of-fact tone.
-  <br>**Speech** — um, right, okay, we've got half an hour before the next meeting, so we're all gonna go off and do our individual things. Um,
-- **13.17–17.17 s** · *Director caption* — Wrap up the meeting casually with a relaxed, conversational tone.
-  <br>**Speech** — I think that's probably about it, and then we'll come back and meet again.
+| Pipeline (One Frozen Config · Zero Knowledge of Speaker Count `K`) | 8-Spk Test Acc | 30-Spk Test Acc | **Test AVG Acc** | Non-Ov DER ↓ | Speaker Count Error `K_err` ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Track 2 (True End-to-End · ZERO Oracle Boundaries)** | | | | | |
+| PyAnnote `speaker-diarization-3.1` (Out-of-the-Box) | 50.9% | 47.7% | **49.3%** | 70.1% | 22.5 *(predicts ~27 / ~56!)* |
+| Nemotron `DoRA-v2 Ep1` (Raw Headers) + `R4 C4` *(90.5% speech recall)* | 41.8% | 38.2% | **40.0%** | 67.4% | 6.8 |
+| **★ Pure `DoRA-v2 Ep1` (`Pause/SegCaption Split`) + `R4 C4`** *(Zero PyAnnote!)* | **73.0%** | **70.4%** | **71.7%** | **58.3%** | 6.8 |
+| **★ DEFAULT: `PyAnnote 3.1 Segmentation` + `R4 C4` Stitcher** | **82.0%** *(up to 93.8%!)* | **72.7%** | **77.3%** | **47.9%** *(−22.2 pp!)* | **5.7** *(−75%!)* |
+| **Track 1 (Oracle Turn Boundaries · Pure Clustering Reference)** | | | | | |
+| LAION Online Greedy Baseline (`t=0.275`) | 69.1% | 38.6% | **53.8%** | — | 7.8 |
+| HDBSCAN-`leaf` (`Center + Cannot-Link`) | 82.2% | 64.7% | **73.5%** | — | 8.2 |
+| **★ Round-4 `C4` Ensemble + LOO-`vMF-BIC` + Repulsion** *(same frozen stitcher!)* | **95.6%** | **81.2%** | **88.4%** | — | **0.7** *(±1 on ALL 6 tracks!)* |
 
-**17.37–17.91 s · Unknown 4**
+### 3. Three Surprising "What *Not* To Do" Discoveries
 
-*Voice caption* — Low Mumble
+1. **Do NOT run Demucs vocal separation before speaker embeddings:** Separating vocals from ~11 dB music with `htdemucs` **hurt** speaker ROC-AUC by up to **−5.13%** (`0.9038 → 0.8525`) because Demucs erases quiet whispers, sobs, and delicate vocal-tract formants.
+2. **Do NOT use `repetition_penalty > 1.0` with Nemotron DoRA-v2:** Even `repetition_penalty=1.03` breaks structured `[VOCAL BURST:]` tags (`176 → 65` bursts). Use `no_repeat_ngram_size=28` with `temperature=0.4, top_p=0.95` instead.
+3. **Do NOT trust raw `Speaker 1/2` headers from DoRA-v2 on 8–30 speaker audio:** Because DoRA-v2 was fine-tuned on 1–2-speaker clips, always refine boundaries with PyAnnote 3.1 segmentation (`--boundary-mode pyannote`, default) or DoRA pause-splitting (`--boundary-mode dora-split`) before running `C4` clustering!
 
-- **17.37–17.91 s** · **Speech** — yeah,
+---
 
-**17.95–21.00 s · Guest-B**
+## Quick Start
 
-*Voice caption* — A feminine-coded, young-adult speaker delivers a short conversational phrase in British English with a warm, clear, and relaxed tone. The delivery is casual and lightly playful, featuring moderate tempo, natural phrasing, and clear articulation. A subtle, soft chuckle is embedded mid-utterance, enhancing the genuine, cheerful, and contented mood. The recording is clean and dry with minimal background noise.
+### Option A: Default v2 Pipeline (Recommended — Single Python Environment)
 
-- **17.95–21.00 s** · *Director caption* — Speak with dry, deadpan British sarcasm and a flat pitch contour.
-  <br>**Speech** — And I get to do another fantastic Powerpoint presentation.
-
-**20.83–21.00 s · Unknown 5**
-
-*Voice caption* — Ahem
-
-- **20.83–21.00 s** · **Speech** — s.
-
-**Predicted vocal bursts**
-
-| Time | Assigned speaker | Burst caption |
-| --- | --- | --- |
-| 0.84–1.08 s | Unknown 2 | Brief, quiet nasal snort of suppressed amusement. |
-| 2.68–4.96 s | Unattributed | Light, breathy, multi-pulse giggle bubbling up naturally after playful apology. |
-| 10.92–11.06 s | Unattributed | Brief audible nasal inhalation occurring during conversational pause. |
-| 11.20–11.24 s | Unattributed | Brief low pitched nasal hesitation hum bridging conversational clauses. |
-| 11.60–11.62 s | Guest-B | Brief low pitched nasal hesitation hum bridging conversational pauses. |
-| 17.26–17.80 s | Unknown 4 | Quiet, low-pitched affirmative grunt from secondary speaker. |
-
-</details>
-
-### Four participants · 28 seconds
-
-[Listen in the player](https://projects.laion.ai/universal-voice-annotation-pipeline/#meeting-4) · [MP3](examples/meeting-4.mp3) · [Prediction JSON](examples/predictions/meeting-4.json) · [Calibrated verifier JSON](examples/predictions-calibrated/meeting-4.json)
-
-Reference audio was supplied for **Guest-A** and **Guest-B**.
-
-> **6.54–11.74 s · Unknown 1**
->
-> Please, please leave me a space at the bottom. I'm little and I want to be standing on a chair.
->
-> *Director caption* — Speak with a polite, slightly self-deprecating British lilt and a soft giggle.
-
-<details>
-<summary>Read all 13 predicted turns and 6 vocal bursts</summary>
-
-**0.08–1.24 s · Unknown 3**
-
-*Voice caption* — A feminine-coded, young-adult speaker delivers a brief, polite conversational exchange in General American English. The timbre is clean, bright, and forward with prominent oral and mask resonance, supported by a healthy periodic tone and minimal roughness. The delivery is brisk yet clear, moving smoothly through two short phrases with a friendly, cooperative stance and a mild upward inflection of gratitude. The recording is studio-clean with virtually no background noise or audible non-verbal vocal bursts.
-
-- **0.08–1.24 s** · **Speech** — Okay, thank you,
-
-**1.12–6.67 s · Unknown 4**
-
-*Voice caption* — A masculine-coded young adult speaker delivers a very quiet, fragmented, and weary utterance in English with a General American accent. The voice is characterized by low pitch, prominent chest and throat resonance, and a breathy, half-whispered quality with noticeable vocal fry. The delivery is slow, hesitant, and low in arousal, conveying fatigue, mild confusion, and quiet contemplation. The recording is close-mic'd with minimal background noise, capturing natural breathing and subtle mouth sounds that blend seamlessly into the sparse speech.
-
-- **1.12–6.67 s** · *Director caption* — Mutter quietly in a tired, low-energy baritonal register.
-  <br>**Speech** — Thank you. Okay, sorry,
-
-**3.92–4.72 s · Unknown 5**
-
-*Voice caption* — A single young-adult to mature masculine-coded speaker delivers a brief, casual conversational acknowledgment in General American English. The vocal delivery is relaxed and low-key, characterized by a baritone register with balanced chest and oral resonance. The timbre is warm and slightly grainy with natural vocal fry at the phrase endings, maintaining a low-to-moderate arousal level and neutral-to-content emotional valence. Articulation is casual and slightly softened, with a gentle attack and natural conversational pacing. The recording is clean with minimal room ambience, capturing an authentic, unforced interpersonal response.
-
-- **3.92–4.72 s** · **Speech** — Yeah, I've
-
-**6.54–11.74 s · Unknown 1**
-
-*Voice caption* — A young adult feminine-coded speaker delivers a casual, lighthearted request in British English with a conversational, playful tone. The voice is clear, bright, and resonant with predominantly oral and forward mask placement, maintaining a warm and approachable timbre. The delivery is brisk yet natural, featuring a slight self-deprecating chuckle after explaining her height, which seamlessly integrates into the ongoing speech. The recording is clean and well-balanced with minimal background noise.
-
-- **6.54–11.74 s** · *Director caption* — Speak with a polite, slightly self-deprecating British lilt and a soft giggle.
-  <br>**Speech** — Please, please leave me a space at the bottom. I'm little and I want to be standing on a chair.
-
-**7.03–7.24 s · Unknown 6**
-
-*Voice caption* — Soft Hum
-
-- **7.03–7.24 s** · **Speech** — it's
-
-**7.44–9.75 s · Unknown 7**
-
-*Voice caption* — A feminine-coded, young-adult speaker delivers a short, casual remark in British English with a light, conversational tone. The voice is clear, bright, and forward in oral and mask resonance, maintaining a relaxed, slightly playful cadence. The delivery is unhurried and natural, punctuated by a soft, breathy chuckle following the phrase 'I'm little', which blends seamlessly into the surrounding speech. The recording is clean and dry with minimal background noise, conveying an authentic, spontaneous, and mildly amused interaction.
-
-- **7.44–9.75 s** · *Director caption* — Speak in a relaxed, casual tone with a slight self-deprecating chuckle.
-  <br>**Speech** — got one, oh right, yeah,
-
-**11.74–17.51 s · Unknown 2**
-
-*Voice caption* — A casual, multi-speaker conversational exchange between two young-adult-sounding speakers with British English accents. The primary speaker presents a masculine-coded, baritone register with balanced warmth and natural oral-chest resonance, speaking in an easygoing, collaborative tone. The second speaker, presenting a feminine-coded, higher-pitched voice, interjects with a brief, amused chuckle and a cheerful, cooperative response. The pacing is natural and conversational, with clear articulation, moderate dynamic range, and low cognitive friction. The recording is clean with minimal room ambience, conveying high spontaneous genuineness and seamless vocal burst integration.
-
-- **11.74–17.51 s** · *Director caption* — Speak in a relaxed, casual bar voice with a warm smile.
-  <br>**Speech** — well, since you guys have chosen your ones, I wanted to do. I wanted to maybe do something a bit random.
-
-**13.44–14.40 s · Unknown 8**
-
-*Voice caption* — A single young-adult-sounding masculine-coded speaker delivers a brief, reflective fragment in General American English. The vocal delivery is grounded in a comfortable baritone register with balanced chest and oral resonance, moderate warmth, and a clean, natural periodic tone. The tempo is steady and conversational, with clear articulation and a slight downward melodic cadence toward the end of the phrase. The emotional tone is neutral to mildly contemplative, showing low arousal and steady composure without notable tension or disfluency. The recording is technically clean with minimal background interference, capturing a natural, spontaneous conversational moment.
-
-- **13.44–14.40 s** · **Speech** — on.
-
-**15.93–17.26 s · Unknown 9**
-
-*Voice caption* — A single young-adult-sounding masculine-coded voice speaks in a casual, conversational American English accent. The vocal delivery is natural, relaxed, and slightly amused, characterized by a warm baritone register with balanced chest and oral resonance. The tempo is brisk yet comfortable, with clear articulation and a subtle smile audible in the phonation. The recording is clean and dry with minimal background noise, capturing an authentic, spontaneous conversational moment without any distinct non-speech vocal bursts.
-
-- **15.93–17.26 s** · **Speech** — You didn't pick a
-
-**21.44–24.13 s · Unknown 2**
-
-*Voice caption* — A young adult masculine-coded speaker delivers a casual, self-deprecating remark in British English with a conversational, relaxed tone. The voice possesses a warm, balanced resonance with moderate pitch range and natural pacing. The delivery is lighthearted and mildly amused, concluding with a soft, breathy chuckle that blends seamlessly into the final word.
-
-- **21.44–24.13 s** · *Director caption* — Admit self-deprecatingly with a wry, resigned cadence.
-  <br>**Speech** — And also my drawing skill isn't that great. So yeah.
-
-**22.40–23.36 s · Unknown 10**
-
-*Voice caption* — A single young-adult to mature masculine-coded speaker delivers a brief, incomplete phrase in General American English with a calm, conversational, and slightly contemplative tone. The vocal timbre is grounded in a baritone register with balanced chest and oral resonance, moderate warmth, and a clean harmonic profile showing minimal roughness. The delivery is steady and unhurried at a standard conversational tempo, with clear articulation and natural phrasing that trails off slightly at the end. The emotional state is neutral to mildly reflective, showing low arousal and steady valence without noticeable tension or volatility. The recording is technically clean and close-mic'd with negligible background noise, presenting a highly genuine, unforced spoken fragment.
-
-- **22.40–23.36 s** · **Speech** — dominant.
-
-**23.85–26.86 s · Guest-B**
-
-*Voice caption* — A single speaker with a young-adult feminine-coded voice speaks in a casual, conversational British English accent. The vocal delivery is natural, clear, and slightly playful, carrying an undercurrent of mild self-deprecating amusement and modest pride. The timbre is clean and balanced, featuring moderate oral and mask resonance with healthy harmonicity and minimal roughness. The tempo is steady and conversational, with smooth phrasing and clear articulation. A subtle, soft chuckle is naturally integrated into the pause before the final filler word, enhancing the spontaneous and genuine feel of the utterance. The recording is clean with very low background noise and good professional clarity.
-
-- **23.85–26.86 s** · *Director caption* — Deliver with dry, deadpan sarcasm and a trailing hesitation.
-  <br>**Speech** — well, as you can see, the quality of the work today is um.
-
-**26.80–28.00 s · Unknown 1**
-
-*Voice caption* — A single young-adult to mature masculine-coded speaker delivers a brief, highly positive evaluative statement in standard British English. The voice is warm, resonant, and balanced with clear oral and chest resonance, maintaining a smooth, fluent cadence without disfluencies. The delivery is conversational yet articulate, projecting genuine enthusiasm, optimism, and appreciative interest. Pitch and dynamic contours are moderately expressive, rising slightly on the superlative to emphasize strong approval before settling cleanly. The recording is studio-clean with virtually no background noise or room reverberation.
-
-- **26.80–28.00 s** · **Speech** — I think it's outstandingly good.
-
-**Predicted vocal bursts**
-
-| Time | Assigned speaker | Burst caption |
-| --- | --- | --- |
-| 3.48–4.06 s | Unattributed | Low pitched, breathy vocalized groan of mild exasperation. |
-| 8.58–9.86 s | Unknown 7 | Soft breathy giggle bubbling up during playful teasing speech. |
-| 14.30–15.66 s | Unknown 2 | Soft, breathy giggle bubbling up in response to playful teasing. |
-| 23.54–24.12 s | Unknown 2 | Brief, quiet chuckle blending smoothly into playful teasing speech. |
-| 25.02–25.22 s | Unattributed | Brief, low-pitched affirmative grunt acknowledging partner's comment. |
-| 25.42–25.44 s | Guest-B | Brief low pitched affirmative grunt acknowledging partner's comment. |
-
-</details>
-
-## What the models returned on the three meetings
-
-These are outputs of the complete public cosine configuration. A named turn passed enrollment verification. An anonymous turn can represent an unenrolled guest, an uncertain comparison, or a turn too short to verify. The linked JSON preserves the score, comparison crop and caption status. A short interjection stays in the transcript even when it receives no separate direction.
-
-| Excerpt and full JSON | Words | Turns | Named turns | General captions | Short directions | Short burst captions |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [meeting-2](examples/predictions/meeting-2.json) | 32 | 5 | 2 | 5 | 2 | 2 |
-| [meeting-3](examples/predictions/meeting-3.json) | 60 | 7 | 2 | 7 | 4 | 6 |
-| [meeting-4](examples/predictions/meeting-4.json) | 90 | 13 | 1 | 13 | 6 | 6 |
-
-Of the 25 predicted turns, 18 lacked a dominant manually annotated speaker under the rule below. The [manual-annotation comparison](docs/speaker-verification.md#continuous-meeting-check) separates correctly named, falsely named and anonymous turns. The excerpts all come from one meeting.
-
-## Quick start
-
-Use a Linux CUDA machine with BF16 support, compatible PyTorch and TorchAudio builds, Git, and enough disk space for the upstream models. The system uses two Python environments because the Nemotron and MOSS model implementations were validated against different Transformers versions. Replace `python3` below with the interpreter for your CUDA platform. Install a matching CUDA build of PyTorch and TorchAudio using your site's package index if necessary.
+Works on any Linux CUDA GPU (`≥ 2× 40–80 GB` or `1× 80 GB` BF16 GPU for Nemotron-3.5 30B-A4B; `EARS + PyAnnote + C4` run easily on a single 24 GB RTX 3090).
 
 ```bash
 git clone https://github.com/LAION-AI/universal-voice-annotation-pipeline.git
 cd universal-voice-annotation-pipeline
+
+# 1. One clean Python environment (no dual-venv needed!)
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-v2.txt -e .
+
+# 2. Download pinned speaker & EARS weights (Nemotron + DoRA-v2 + ReDimNet auto-download from HF/torch.hub)
+python scripts/fetch_models.py weights
+
+# 3. Export your Hugging Face token (needed once for gated pyannote/speaker-diarization-3.1)
+export HF_TOKEN="hf_..."
+
+# 4. Run the Default Best-Practice Pipeline on a 60-minute recording!
+voice-annotate \
+  --audio my_podcast_60min.flac \
+  --out runs/my_podcast \
+  --models-dir weights
+```
+
+**Useful options:**
+- **Zero PyAnnote mode (no gated HF token needed):** add `--boundary-mode dora-split`
+- **Ultra-lightweight 26 MB speaker embedder (no `weights/` needed):** add `--embedder r34`
+- **Optional real speaker names via enrollment clips:** add `--roster roster.json` where `roster.json` is `{"Alice": "refs/alice.wav", "Bob": "refs/bob.wav"}`
+- **Re-stitch precomputed DoRA chunks in seconds:** add `--chunks-dir runs/my_podcast/dora_chunks`
+
+Output files in `runs/my_podcast/`:
+- `my_podcast_60min_annotated.json` — full structured timeline (`turns`, `words`, `events`, `speakers`, `refined_diarization`, `ears_gate_summary`, `inline`)
+- `my_podcast_60min_transcript.txt` — clean human-readable 60-minute annotated script
+
+---
+
+### Option B: Legacy v1 Modular Pipeline (`Base Nemotron + 4-WeSpeaker Verifier + EARS + MOSS-Audio-8B`)
+
+The original v1 modular pipeline (which uses unmodified NVIDIA Nemotron-3.5 + 3 task-specific `MOSS-Audio-8B-Instruct` LoRA adapters + the 4-WeSpeaker cosine/AS-Norm enrollment verifier on AMI meetings) remains **100% preserved** via the `legacy` subcommand (and automatically if called with the original 3 positional arguments):
+
+```bash
 python3 -m venv .venv-asr
 python3 -m venv .venv-moss
 .venv-asr/bin/python -m pip install -r requirements-asr.txt -e .
 .venv-moss/bin/python -m pip install -r requirements-captions.txt -e .
 .venv-asr/bin/python scripts/fetch_models.py weights
-.venv-asr/bin/python -m voice_annotation examples/manifest.jsonl weights/models.json runs/ami \
+
+# Run Legacy v1 Pipeline (explicit `legacy` subcommand, or omit `legacy` for backwards compatibility)
+.venv-asr/bin/python -m voice_annotation legacy examples/manifest.jsonl weights/models.json runs/ami \
     --asr-python "$PWD/.venv-asr/bin/python" --moss-python "$PWD/.venv-moss/bin/python" \
     --gpus 0 --batch 4 --batch-seconds 100
 ```
 
-Open `runs/ami/predictions/meeting-3.json`. Read `inline` for the transcript with directions. Use `words` for word-level times, `turns` for speaker decisions, bounds and captions, and `events` for precise burst intervals and descriptions. `run.json` records timing. The input FLACs are the files used for inference. The MP3s are listening copies.
+---
 
-## Bring your own recordings
+## Documentation Map
 
-Create a UTF-8 JSONL manifest. Each record needs a unique ID and an audio file. Paths are relative to the manifest. Each roster entry maps an alias to one clean reference clip containing that speaker. Use an alias consented to for your use case. An excerpt from another recording and at least five seconds of clearly audible speech usually give the verifier a more informative comparison. The input validator accepts 1–30 seconds of enrollment audio.
+| Document | Audience & Contents |
+| --- | --- |
+| [**`docs/v2-pipeline-guide.md`**](docs/v2-pipeline-guide.md) | **Complete Reproducibility Manual (Default v2):** exact models, decoding parameters (`T`, `top_p`, `no_repeat_ngram_size`), EARS-Medium gating thresholds, PyAnnote 3.1 segmentation & consolidation rules, Round-4 `C4` weights & `LOO-vMF-BIC` equations, hardware specs & detailed Mermaid diagrams |
+| [**`docs/benchmarks-and-evaluations.md`**](docs/benchmarks-and-evaluations.md) | **Full Transparent Benchmarks:** all 14 neural speaker encoders, all 30+ clustering pipelines, blind audio-judge tables (`LoRA vs DoRA v1 vs DoRA v2 Ep1/Ep2 + EARS`), Track 1 vs. Track 2 tables, and negative ablations |
+| [**`docs/speaker-verification.md`**](docs/speaker-verification.md) | Legacy v1 320-conversation enrollment verification study, AS-Norm/QMF calibration & AMI meeting check |
+| [**`docs/components.md`**](docs/components.md) · [**`docs/operation.md`**](docs/operation.md) · [**`docs/benchmark.md`**](docs/benchmark.md) | Legacy v1 model revisions, multi-GPU worker batching/resumability & GH200 throughput measurements |
 
-```jsonl
-{"id":"conversation-a","audio":"audio/meeting.flac","roster":{"Guest-A":"references/a.wav","Guest-B":"references/b.wav"}}
-{"id":"conversation-b","audio":"audio/interview.wav","roster":{}}
-```
-
-## How one recording is annotated
-
-1. **Transcribe and diarize.** Nemotron predicts the words and speaker activity. The alignment head places each word on the input timeline. The output retains warnings for truncated text or alignment failure.
-2. **Verify each proposed speaker turn.** The pipeline compares the longest sufficiently clear single-speaker portion with the enrolled voices. Three ResNets and a W2V-BERT branch contribute equal votes. Uncertain comparisons and very short turns can remain anonymous.
-3. **Describe the voice and delivery.** The general caption describes the turn's audible timbre, apparent age and gender presentation where discernible, emotion, and style. These are perceptual model descriptions. Sentence-level captions focus on how the line is delivered. Short sentences can be combined with adjacent speech from the same turn to reach the default two-second minimum.
-4. **Describe vocal bursts.** Frame-level evidence and event proposals identify candidate intervals. The burst adapter receives audio with surrounding context and an explicit timed interval. An event with ambiguous speaker activity remains unattributed.
-5. **Write a common timeline.** Each recording produces one JSON result, including an inline reading view. Stage outputs retain enough detail to inspect a mistaken label, timing error or caption independently.
-
-The public model configuration starts with the four-way cosine ensemble. The 440 original trial recipes and PCM checksums let you reconstruct the stronger AS-Norm/QMF backend from authorized SLUE source audio. The historical comparison, the operating thresholds and limitations on transferring the results to continuous meetings are documented separately. [Speaker-verification results](docs/speaker-verification.md)
-
-## Measured end-to-end throughput
-
-Six records with 130 seconds of target audio were processed from disk to complete predictions, including initialization, verification, all captions and final assembly. Each setting occupied one NVIDIA GH200 120 GB. The three unique meetings were repeated twice.
-
-| Batch cap | Wall time | Audio hours per wall hour |
-| ---: | ---: | ---: |
-| 1 | 746.92 s | 0.174 |
-| 4 | 466.92 s | 0.278 |
-
-The [stage measurements](docs/benchmark.md#complete-gpu-runs) show cold loading, warm processing and peak GPU memory. The [calibrated predictions](examples/predictions-calibrated) use the historical quality-aware verifier rebuilt from the released trial recipes and locally held source audio.
+*(Legacy AMI meeting examples & listening copies remain in [`examples/`](examples/) and the [Legacy AMI Listening Gallery](https://laion-ai.github.io/universal-voice-annotation-pipeline/).)*

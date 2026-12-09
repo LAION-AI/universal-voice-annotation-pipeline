@@ -1,4 +1,13 @@
-"""Run all annotation stages on a JSONL manifest. One independent worker per GPU."""
+"""Unified CLI for the Universal Voice Annotation Pipeline.
+
+Default (v2 Best-Practice 60-Minute Pipeline):
+    voice-annotate --audio recording_60m.flac --out runs/out/
+
+Legacy (v1 Modular Pipeline — Base Nemotron + 4-Branch Verifier + EARS + MOSS-Audio-8B):
+    voice-annotate legacy manifest.jsonl weights/models.json runs/out/ [legacy flags...]
+    # (Backwards-compatible: calling with 3 positional args automatically dispatches to legacy!)
+"""
+from __future__ import annotations
 
 import argparse
 import concurrent.futures
@@ -8,34 +17,30 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+from typing import List, Optional
+
 from .core import KINDS, manifest, save
 from .finish import join
+from .pipeline_v2 import run_v2_cli
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
+def run_legacy_cli(argv: Optional[List[str]] = None) -> None:
+    p = argparse.ArgumentParser(
+        prog="voice-annotate legacy",
+        description="Legacy v1 Modular Pipeline: Base Nemotron + 4-WeSpeaker Verifier + EARS + MOSS-Audio-8B.",
+    )
     p.add_argument("manifest", type=Path)
     p.add_argument("config", type=Path)
     p.add_argument("output", type=Path)
-    p.add_argument(
-        "--gpus", default="0", help="Comma-separated visible CUDA device IDs or UUIDs"
-    )
-    p.add_argument(
-        "--asr-python",
-        default=sys.executable,
-        help="Python executable or environment wrapper for ASR, Ears and speaker verification",
-    )
-    p.add_argument(
-        "--moss-python",
-        default=sys.executable,
-        help="Python executable or wrapper for MOSS",
-    )
+    p.add_argument("--gpus", default="0", help="Comma-separated visible CUDA device IDs or UUIDs")
+    p.add_argument("--asr-python", default=sys.executable, help="Python executable for ASR, Ears and speaker verification")
+    p.add_argument("--moss-python", default=sys.executable, help="Python executable for MOSS captions")
     p.add_argument("--batch", type=int, default=4)
     p.add_argument("--batch-seconds", type=float, default=100)
     p.add_argument("--min-segment", type=float, default=2)
     p.add_argument("--window", type=float, default=30)
     p.add_argument("--group", type=int, default=8)
-    a = p.parse_args()
+    a = p.parse_args(argv)
     rows = manifest(a.manifest)
     devices = a.gpus.split(",")
     if len(set(devices)) != len(devices) or any(not v for v in devices):
@@ -76,9 +81,7 @@ def main():
             ]
             for k in ("batch", "batch_seconds", "min_segment", "window", "group"):
                 cmd.extend(["--" + k.replace("_", "-"), str(getattr(a, k))])
-            subprocess.run(
-                cmd, env={**os.environ, "CUDA_VISIBLE_DEVICES": device}, check=True
-            )
+            subprocess.run(cmd, env={**os.environ, "CUDA_VISIBLE_DEVICES": device}, check=True)
 
         with concurrent.futures.ThreadPoolExecutor(len(devices)) as pool:
             list(pool.map(run, enumerate(devices)))
@@ -106,6 +109,21 @@ def main():
     )
     save(a.output / "run.json", report)
     print(json.dumps(report), flush=True)
+
+
+def main(argv: Optional[List[str]] = None) -> None:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == "legacy":
+        run_legacy_cli(args[1:])
+        return
+    if args and args[0] == "v2":
+        run_v2_cli(args[1:])
+        return
+    # Backwards compatibility: if first arg is a positional manifest path (not a flag), route to legacy
+    if args and not args[0].startswith("-"):
+        run_legacy_cli(args)
+        return
+    run_v2_cli(args)
 
 
 if __name__ == "__main__":
