@@ -638,7 +638,7 @@ class C4Embedder:
             .requires_grad_(False)
         )
         self.redim_m_vb2 = (
-            torch.hub.load("IDRnD/ReDimNet", "ReDimNet", model_name="M", train_type="ft_lm", dataset="vb2+vox2+cnc")
+            torch.hub.load("IDRnD/ReDimNet", "ReDimNet", model_name="M", train_type="ft_mix", dataset="vb2+vox2+cnc")
             .to(device)
             .eval()
             .requires_grad_(False)

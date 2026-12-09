@@ -64,7 +64,7 @@ flowchart TD
 | 3 | Boundary Scissors | `pyannote/speaker-diarization-3.1` | Official gated HF repo | Speech segmentation & overlap detection ONLY |
 | 4 | C4 Branch 1 (`w2v`) | WeSpeaker `voxceleb_voxblink2_w2v_bert2_lora_adapterMFA_lm` + `facebook/w2v-bert-2.0` | `da985ba0987f70aaeb84a80f2851cfac8c697a7b` | SSL Transformer speaker encoder (256-D, weight `2.00`) |
 | 4 | C4 Branch 2 (`redim_b6`) | `torch.hub.load("IDRnD/ReDimNet", "ReDimNet", model_name="b6", train_type="ft_lm", dataset="vox2")` | `b6 / ft_lm / vox2` | 2D-1D Reshaping encoder (192-D, weight `1.36`) |
-| 4 | C4 Branch 3 (`redim_m_vb2`) | `torch.hub.load("IDRnD/ReDimNet", "ReDimNet", model_name="M", train_type="ft_lm", dataset="vb2+vox2+cnc")` | `M / ft_lm / vb2+vox2+cnc` | Multilingual 1.1M+ speaker encoder (192-D, weight `1.23`) |
+| 4 | C4 Branch 3 (`redim_m_vb2`) | `torch.hub.load("IDRnD/ReDimNet", "ReDimNet", model_name="M", train_type="ft_mix", dataset="vb2+vox2+cnc")` | `M / ft_mix / vb2+vox2+cnc` | Multilingual 1.1M+ speaker encoder (192-D, weight `1.23`) |
 | 4 | C4 Branch 4 (`sim100`) | WeSpeaker `voxblink2_samresnet100_ft.onnx` | SHA-256 pinned in `fetch_models.py` | Deep 2D CNN encoder (256-D, weight `1.23`) |
 | 4 *(opt)* | Lightweight Fallback (`r34`) | `Wespeaker/wespeaker-voxceleb-resnet34-LM` | `f0c48c298fd835726c27956a5d617bad7115627e` | 26 MB zero-config ONNX fallback (`--embedder r34`) |
 
