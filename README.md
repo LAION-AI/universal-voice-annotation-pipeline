@@ -15,6 +15,7 @@ Click any link below to **listen to full 30-minute noisy multi-speaker recording
 
 | Resource | What You Can Explore | Link |
 | --- | --- | --- |
+| **⚡ 30×–37× Faster vLLM FP8 + MTP2 Guide** | Run `Nemotron-3.5 DoRA-128 v2` at **40–50× real-time on 1× H100 (64 GB)** (`0.9888` ASR parity, `0` errors) via 24-matrix DoRA→FP8 merge + vLLM 0.33 + FlashInfer Mamba + MTP2 | [**Open Throughput Guide**](docs/vllm-fp8-throughput-guide.md) |
 | **🎬 30-Min Full-Pipeline Explorer Space** | Listen to 30-min 8-speaker & 30-speaker soundscapes with **live synchronized transcripts, emotions, EARS-verified bursts & global speaker timelines** | [**Open Explorer Space**](https://huggingface.co/spaces/laion/LongDiarBench-30m-Speaker-Ensemble-Explorer) |
 | **🎙️ Expressive ASR & EARS-Gate Showcase** | Interactive comparison of `Nemotron-3.5 DoRA-128 v2` + `EARS-Medium Gate` across 5 languages & 32 emotions | [**Open ASR Showcase**](https://huggingface.co/spaces/laion/Nemotron-3.5-Transcribe-Expressive-Explorer) |
 | **🧠 DoRA-128 v2 Adapter Weights** | Download `Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2` (Epoch 1 default + Epoch 2) | [**HF Model Repo**](https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2) |
@@ -135,6 +136,23 @@ Output files in `runs/my_podcast/`:
 
 ---
 
+### ⚡ High-Throughput Batch Mode: 30×–37× Faster on 1× H100 (vLLM 0.33 FP8 + Continuous Batching + MTP2)
+
+Annotating **hundreds or hundreds of thousands of hours**? Standard Hugging Face BF16 Transformers runs `Nemotron-3.5 DoRA-128 v2` at only **`1.35×` real-time per H100** (requiring 2× 64 GB H100s per worker).
+
+By surgically merging ONLY the **24 DoRA attention matrices** (`0.5%` of weights, `31.54 dB` FP8 SNR) into NVIDIA's official [`NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8) checkpoint and serving on **1× H100 (64 GB)** with **vLLM 0.33.0 + `VLLM_PLUGINS=nemo_speechlm` + FlashInfer FP32 Mamba-SSU + ReplaySSM + MTP2 + Continuous Batching (`concurrency=64`)**, throughput jumps **30×–37× per GPU** with near-identical quality:
+
+| Serving Setup | GPUs / Engine | Throughput / H100 | Speedup | Peak VRAM | Valid / Monotonic | ASR Parity vs. BF16 HF | GPU-h / 1,000 Audio-h |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| HF `transformers` BF16 (PyTorch Mamba fallback) | 2× H100 | `1.35× RT` | `1.0×` | `~60 GiB` | `99.7%` | `1.000` (Ref) | `~740 GPU-h` |
+| vLLM 0.33 FP8 + DoRA-v2 (`No-MTP`) | **1× H100** | **`34.4× RT`** | **`25.5×`** | `58.9 GiB` | `100.0%` | — | `~29 GPU-h` |
+| **★ vLLM 0.33 FP8 + DoRA-v2 + MTP2** | **1× H100** | **`40.1× RT`** *(~45–50× steady)* | **`30×–37×`** | **`58.4 GiB`** | **`100.0%`** | **`0.9888`** *(0 errors)* | **`~20–25 GPU-h`** |
+
+👉 **Full step-by-step guide, container setup, NVMe FlashInfer/AOT caching & Slurm commands:** [**`docs/vllm-fp8-throughput-guide.md`**](docs/vllm-fp8-throughput-guide.md)  
+👉 **Ready-to-run scripts:** [`scripts/merge_dora_into_fp8.py`](scripts/merge_dora_into_fp8.py) · [`scripts/nemotron_vllm_fp8_batch.py`](scripts/nemotron_vllm_fp8_batch.py)
+
+---
+
 ### Option B: Legacy v1 Modular Pipeline (`Base Nemotron + 4-WeSpeaker Verifier + EARS + MOSS-Audio-8B`)
 
 The original v1 modular pipeline (which uses unmodified NVIDIA Nemotron-3.5 + 3 task-specific `MOSS-Audio-8B-Instruct` LoRA adapters + the 4-WeSpeaker cosine/AS-Norm enrollment verifier on AMI meetings) remains **100% preserved** via the `legacy` subcommand (and automatically if called with the original 3 positional arguments):
@@ -158,6 +176,7 @@ python3 -m venv .venv-moss
 
 | Document | Audience & Contents |
 | --- | --- |
+| [**`docs/vllm-fp8-throughput-guide.md`**](docs/vllm-fp8-throughput-guide.md) | **⚡ 30×–37× Faster High-Throughput Serving (`vLLM 0.33 FP8 + MTP2`):** surgical 24-matrix DoRA→FP8 merge, FlashInfer FP32 Mamba-SSU + ReplaySSM, continuous batching (`40–50× RT` on 1× H100), NVMe cache engineering & full parity benchmarks |
 | [**`docs/v2-pipeline-guide.md`**](docs/v2-pipeline-guide.md) | **Complete Reproducibility Manual (Default v2):** exact models, decoding parameters (`T`, `top_p`, `no_repeat_ngram_size`), EARS-Medium gating thresholds, PyAnnote 3.1 segmentation & consolidation rules, Round-4 `C4` weights & `LOO-vMF-BIC` equations, hardware specs & detailed Mermaid diagrams |
 | [**`docs/benchmarks-and-evaluations.md`**](docs/benchmarks-and-evaluations.md) | **Full Transparent Benchmarks:** all 14 neural speaker encoders, all 30+ clustering pipelines, blind audio-judge tables (`LoRA vs DoRA v1 vs DoRA v2 Ep1/Ep2 + EARS`), Track 1 vs. Track 2 tables, and negative ablations |
 | [**`docs/speaker-verification.md`**](docs/speaker-verification.md) | Legacy v1 320-conversation enrollment verification study, AS-Norm/QMF calibration & AMI meeting check |
