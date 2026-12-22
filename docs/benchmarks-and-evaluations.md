@@ -1,7 +1,9 @@
 # Benchmarks & Evaluations — Complete Transparent Reference
 
-Every component of the Default v2 Pipeline (`Nemotron-3.5 DoRA-128 v2 Ep1 + EARS-Medium Gate + PyAnnote 3.1 Boundaries + Round-4 4-Model C4 Ensemble`) was selected via strict, leak-free evaluations. This document presents **all results, protocols, and negative ablations** in plain English alongside full scientific metrics.
+Every component of the Default 5-Stage Pipeline (`Nemotron-3.5 DoRA-128 v3 + EARS-Medium Gate + PyAnnote 3.1 Boundaries + Round-4 4-Model C4 Ensemble + LAION Acoustic Scene Graph`) was selected via strict, leak-free evaluations. This document presents **all results, protocols, and negative ablations** in plain English alongside full scientific metrics.
 
+- **Default Expressive ASR Adapter (`DoRA-128 v3`):** https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3
+- **Stage 5 Acoustic Scene Graph (`laion/acoustic-scene-graph`):** https://huggingface.co/laion/acoustic-scene-graph
 - **Interactive 30-Min Explorer Space:** https://huggingface.co/spaces/laion/LongDiarBench-30m-Speaker-Ensemble-Explorer
 - **6-Hour Open Benchmark Dataset:** https://huggingface.co/datasets/laion/LongDiarBench-30m-Expressive
 - **Expressive ASR & EARS Showcase Space:** https://huggingface.co/spaces/laion/Nemotron-3.5-Transcribe-Expressive-Explorer
@@ -37,8 +39,20 @@ Standard string metrics like WER cannot measure whether an emotion caption (`"wh
 | DoRA-128 v2 Ep2 (`T=0.20, top_p=0.90`) + EARS | 3.90 | **3.98** | **3.75** | 4.25 | 4.55 | 3.68 | 6 / 20 | **1.90** *(fewest 3rds: 4)* |
 | DoRA-128 v2 Ep2 (`T=0.65, min_p=0.06`) + EARS | 3.75 | 3.53 | 3.53 | 4.10 | 4.23 | 3.40 | 5 / 20 | 2.10 |
 
-- **Why `Ep1 (T=0.4) + EARS` is the default:** Highest mean ASR (`4.08`), diarization (`4.00`), burst detection (`4.30`), stability (`4.60`), and overall score (`3.83`, 9 first-place wins). `Ep2 (T=0.20, top_p=0.90) + EARS` is a strong, very consistent runner-up (best AvgRank `1.90`, 10–10 pairwise tie vs Ep1).
+- **Why `Ep1 (T=0.4) + EARS` won among v2 sweeps:** Highest mean ASR (`4.08`), diarization (`4.00`), burst detection (`4.30`), stability (`4.60`), and overall score (`3.83`, 9 first-place wins).
 - **Negative decoding ablation:** Adding `repetition_penalty = 1.03 / 1.04 / 1.08` severely degraded structured `[VOCAL BURST:]` tags (`176 → 65–110` bursts) and ASR sequence match (`69.0% → 6.4%` at `1.08`). Never enable `repetition_penalty > 1.0`.
+
+### 1C. GRPO-RLVR Upgrade: `DoRA-128 v3` (Default) vs. `DoRA-128 v2`
+
+[`laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3`](https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3) continues directly from `DoRA-128 v2` using on-policy GRPO-RLVR (`36` steps × `240` rollouts/step = `8,640` rollouts, `kl_beta=0.08`) targeting hard-negative false-burst suppression, exact millisecond burst IoU/duration alignment, and unseen multilingual generalization:
+
+| Benchmark | `DoRA-128 v2` | **★ `DoRA-128 v3` (Default)** | Notes |
+| --- | ---: | ---: | --- |
+| **OOD-48 Blind Native-Audio (Raw, no EARS)** | `2.74 / 5.0` | **`3.30 / 5.0` (`+0.56`)** | **31W – 13L – 4T (`70.5%` excl. ties)**; NVV prec `2.76 → 3.63` |
+| **OOD-48 Blind Native-Audio (+ EARS & TAC Gate)** | `2.98 / 5.0` | **`3.27 / 5.0` (`+0.29`)** | **28W – 16L – 4T (`63.6%`)**; Non-EU langs **`7–1` (`+0.75`)**; Hard-neg music/SFX **`4–2` (`+0.69`)** |
+| **Global-24-Lang Exact-ms Burst F1 (Raw)** | `0.824` (`4/6` FPs) | **`0.933` (`1.000` prec · `0/6` FPs)** | Eliminates clean-speech false bursts without hurting recall (`0.875`) |
+| **Official NVVSpeech Track-1 (`1,946` EN+ZH clips, Raw)** | `17.90` | **`21.25` (`+3.35`)** | EN `22.05 → 27.95` (`+5.90`), ZH `13.74 → 14.55` (`+0.81`) |
+| *Honest exception: Clean EN `VoxConverse` debates (EARS-gated)* | **`3.81`** | `3.56` | Pass `--adapter laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2` if optimizing specifically for clean EN broadcast debates |
 
 ---
 
@@ -124,3 +138,17 @@ Every system processes the raw 30-minute audio with **zero ground-truth timestam
 1. **Demucs `htdemucs` Vocal Separation HURT by up to `−5.13%` ROC-AUC:** On `dev_30spk_02` (DE), `sim100` dropped `0.9038 → 0.8525` (`−5.13%`) and `r293` dropped `0.9018 → 0.8521` (`−4.97%`); even fusing `RAW + DEMUCS` stayed worse (`0.8947` / `0.8894`). Demucs suppresses quiet whispers, sobs, and expressive vocal-tract formants.
 2. **Energy-Trimmed Splicing TTA HURT Every ReDimNet Model:** Dropping quiet frames and concatenating disjoint spans degraded `ReDimNet-B6` (`0.9296 → 0.9250`, `−0.46%`), `ReDimNet-M` (`−0.24%`), and `ReDimNet-B5` (`−0.31%`) vs. contiguous `sole_span` crops.
 3. **In-Recording Impostor-Tail AS-Norm & k-Reciprocal Diffusion HURT:** k-reciprocal diffusion fractured 8-speaker graphs (`47.6%`, `K_err = 21.7`), and in-recording AS-Norm compressed true same-speaker tails (`−0.86%` AUC). Clean recording-level mean-centering + multi-view consensus consistently wins.
+
+---
+
+## 4. Stage 5: LAION Acoustic Scene Graph (`laion/acoustic-scene-graph`) Benchmarks
+
+Evaluated from native 32 kHz mono audio (via the 1.1M-parameter `SpatialCueBranch` preserving `8–16 kHz` ISO 9613-1 air absorption & `20–80 Hz` proximity cues; full details on the [HF model card](https://huggingface.co/laion/acoustic-scene-graph)):
+
+| Evaluation Suite | Metric | Legacy 10-Band / Baseline | **★ `laion/acoustic-scene-graph`** |
+| --- | --- | ---: | ---: |
+| **Frozen 2,000-Clip Unseen Soundscapes** (`laion/High-Quality-Soundscapes`) | 4-Way Regime Acc / Macro-F1 | `59.37%` / `53.37%` | **`65.61%` / `65.02%`** (`close/room/distant/non_diegetic` F1: `71.5 / 63.7 / 59.0 / 65.8%`) |
+| **Frozen 2,000-Clip Unseen Soundscapes** | Close–Distant Inversion ↓ / Pair Loudness ±1 | `3.22%` / `90.04%` | **`2.53%` / `93.08%`** (Event On1 `68.16%`) |
+| **Controlled Unseen-Room `Acoustic-Physics-Bench` (300 clips)** | Equal-LUFS 3-Way Exact Acc / `Close < Distant` AUC | `45.56%` / `73.33%` | **`64.44%` / `85.83%`** (Doppler Moving F1 `36.04% → 74.68%`) |
+| **Zero-Shot 6-Suite Grounding (`22,498` unseen clips, `mode="holistic"`)** | DESED On1 / SpotSound R1@0.5 / AudioSet-Strong On1 | Qwen3-Omni-30B: `39.96%` / `6.00%` / `37.30%` | **`67.59%` / `57.50%` / `53.75%`** (URBAN-SED On1 `66.44%`) |
+| **Double-Blind Listening Audit (16 Stratified Clips)** | Overall (`0–5`) | `2.50 / 5.00` | **`2.91 / 5.00` (`+0.41`)** (Motion `3.69`, Timestamps `3.44`, Regimes `3.34`, Relations `3.19`) |

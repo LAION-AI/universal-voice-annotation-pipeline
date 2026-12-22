@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-Chunk Long-Audio Speaker Stitching for `laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2`.
+"""Cross-Chunk Long-Audio Speaker Stitching for `laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3` (and `v2`).
 
 Implements the Round 4 SOTA Unknown-K clustering pipeline validated on LongDiarBench-30m-Expressive
 (12x 30-min = 6.0 hr expressive voice-acting with overlapping speech + music/SFX/atmos):

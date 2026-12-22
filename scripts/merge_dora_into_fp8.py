@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Merge Nemotron-3.5 DoRA-128 v2 into the official NVIDIA ModelOpt FP8 checkpoint.
+"""Merge Nemotron-3.5 DoRA-128 v3 (recommended default) or v2 into the official NVIDIA ModelOpt FP8 checkpoint.
 
-Our `laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2` adapter only modifies the
-24 attention projection matrices (`q_proj`, `k_proj`, `v_proj`, `o_proj` across the
-6 attention layers [5, 12, 19, 26, 33, 42]) — ~0.5% of the 34B model. The remaining
-99.5% of weights (all MoE experts, Mamba-2 layers, FP8 audio encoder, MTP draft heads,
-CTC timestamp head, and calibrated ModelOpt activation/KV-cache scales) are identical
-to `nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8`.
+Both `laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3` (GRPO-RLVR default) and
+`laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2` share the exact same 24 attention
+projection matrices (`q_proj`, `k_proj`, `v_proj`, `o_proj` across the 6 attention layers
+[5, 12, 19, 26, 33, 42]) — ~0.5% of the 34B model. The remaining 99.5% of weights (all MoE
+experts, Mamba-2 layers, FP8 audio encoder, MTP draft heads, CTC timestamp head, and calibrated
+ModelOpt activation/KV-cache scales) are identical to `nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8`.
 
 Exact PEFT 0.22 DoRA merge formula (fan_in_fan_out=False):
     delta    = (lora_alpha / r) * (B.float() @ A.float())
@@ -17,8 +17,8 @@ Usage:
     python scripts/merge_dora_into_fp8.py \
       --fp8-base-dir ./models/nemotron_30b_fp8_base \
       --bf16-base-st ./models/nemotron_30b_bf16/model.safetensors \
-      --adapter-dir ./models/dora_128_v2 \
-      --out-dir ./models/nemotron_30b_fp8_dora_ep1 \
+      --adapter-dir ./models/dora_128_v3 \
+      --out-dir ./models/nemotron_30b_fp8_dora_v3 \
       --mode fp8_requant
 """
 from __future__ import annotations
@@ -115,10 +115,10 @@ def quantize_fp8_per_tensor(w_fp32: torch.Tensor, scale_shape: Tuple[int, ...]) 
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Surgically merge Nemotron-3.5 DoRA-128 v2 into official NVIDIA FP8 weights.")
+    ap = argparse.ArgumentParser(description="Surgically merge Nemotron-3.5 DoRA-128 v3 (or v2) into official NVIDIA FP8 weights.")
     ap.add_argument("--fp8-base-dir", type=Path, required=True, help="Local dir of nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8")
     ap.add_argument("--bf16-base-st", type=Path, required=True, help="Path to BF16 model.safetensors of nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B")
-    ap.add_argument("--adapter-dir", type=Path, required=True, help="Local dir of laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2")
+    ap.add_argument("--adapter-dir", type=Path, required=True, help="Local dir of laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3 (or v2)")
     ap.add_argument("--out-dir", type=Path, required=True, help="Output directory for merged FP8 + DoRA checkpoint")
     ap.add_argument("--mode", choices=["fp8_requant", "bf16_dora_attn"], default="fp8_requant",
                     help="fp8_requant (recommended, preserves exact ModelOpt FP8 schema) or bf16_dora_attn")

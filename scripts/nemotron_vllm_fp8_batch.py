@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""High-Throughput Continuous-Batching Client for Nemotron-3.5 DoRA-128 v2 on vLLM 0.33 FP8.
+"""High-Throughput Continuous-Batching Client for Nemotron-3.5 DoRA-128 v3 (or v2) on vLLM 0.33 FP8.
 
 Achieves 40–50x real-time per single NVIDIA H100 (64 GB) by streaming compressed audio
 concurrently (`--concurrency 64`) into a local `vllm serve` (`VLLM_PLUGINS=nemo_speechlm`)
@@ -31,10 +31,13 @@ from typing import Any, Dict, List
 import httpx
 
 DEFAULT_PROMPT = (
-    "Transcribe all spoken speech verbatim with word-level timestamps (`word<start-end>`), "
-    "speaker labels, an overall `[FULL CAPTION: ...]` voice/delivery description, per-sentence "
-    "`[SEGMENT CAPTION: ...]` emotion/delivery directions, and timestamped `[VOCAL BURST: start-end | description]` "
-    "annotations for audible non-speech vocalizations."
+    "There are no reference recordings. "
+    "Transcribe the target conversation in its spoken language. For every speaker turn write Speaker N, "
+    "its time range and the matching roster alias in parentheses if present. Keep the same number for a "
+    "returning speaker. Write an English [FULL CAPTION: ...] for the speaker\u2019s audible presentation and "
+    "delivery, and [SEGMENT CAPTION: ...] for each speech segment. Add word start and end times in seconds. "
+    "At each vocal burst insert [VOCAL BURST: start\u2013end | English description]. Use the target timeline "
+    "for all times. Transcribe the last recording only."
 )
 
 # Official NVIDIA Nemotron-3.5 generation-loop guardrail
@@ -200,7 +203,7 @@ async def run(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="High-throughput continuous-batching client for Nemotron-3.5 DoRA-128 v2 on vLLM FP8.")
+    ap = argparse.ArgumentParser(description="High-throughput continuous-batching client for Nemotron-3.5 DoRA-128 v3 (or v2) on vLLM FP8.")
     ap.add_argument("--input-dir", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--base-url", type=str, default="http://127.0.0.1:8000/v1")

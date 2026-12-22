@@ -1,6 +1,6 @@
-"""EARS-Medium Acoustic Verification Gate for Nemotron-3.5 DoRA-128 v2 Vocal Bursts.
+"""EARS-Medium Acoustic Verification Gate for Nemotron-3.5 DoRA-128 v3 / v2 Vocal Bursts.
 
-Preserves 100% of DoRA-128 v2's context-aware expressive vocal-burst descriptions while gating
+Preserves 100% of DoRA-128 v3 / v2's context-aware expressive vocal-burst descriptions while gating
 every predicted `[VOCAL BURST: start–end | description]` against real acoustic evidence:
   1. Structural sanity: drop inverted spans (end <= start), micro-bursts (< 0.08 s), and post-clip spans.
   2. EARS-Medium 50 Hz acoustic evidence (overlapping 30 s windows, 20 s hop, zero seam artifacts):
@@ -128,7 +128,7 @@ def gate_bursts_from_curves(
 
 class EarsBurstGate:
     """Computes seamless 50 Hz EARS-Medium (frame_p, onset_p) curves for arbitrary-length audio
-    and gates DoRA-128 v2 vocal bursts."""
+    and gates DoRA-128 v3 / v2 vocal bursts."""
 
     def __init__(self, ears_dir: Optional[Path] = None, device: str = "cuda:0"):
         import torch

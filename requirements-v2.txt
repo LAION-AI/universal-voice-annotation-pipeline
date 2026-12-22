@@ -1,5 +1,6 @@
-# Single-environment dependencies for the Default v2 Best-Practice Pipeline
-# (Nemotron-3.5 DoRA-128 v2 + EARS-Medium Gate + PyAnnote 3.1 Boundaries + Round-4 C4 Speaker Ensemble)
+# Single-environment dependencies for the Default 5-Stage Best-Practice Pipeline
+# (Nemotron-3.5 DoRA-128 v3 + EARS-Medium Gate + PyAnnote 3.1 Boundaries
+#  + Round-4 C4 Speaker Ensemble + Stage 5 LAION Acoustic Scene Graph)
 torch>=2.4
 torchaudio>=2.4
 transformers>=4.49

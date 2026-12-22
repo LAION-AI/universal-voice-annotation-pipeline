@@ -1,10 +1,11 @@
-"""Default v2 Best-Practice Pipeline for 30–60+ Minute Expressive Audio Annotation.
+"""Default Best-Practice Pipeline for 30–60+ Minute Expressive Audio & Acoustic Scene Annotation.
 
-4-Stage Architecture (Single Python Environment — Zero MOSS Dependency!):
-  1. Expressive ASR & Annotation (`Nemotron-3.5-Transcribe-30B-A4B` + `DoRA-128 v2 Ep1`):
-       - Processes arbitrary-length audio in 45.0 s chunks (T=0.4, top_p=0.95, no_repeat_ngram_size=28).
-       - Produces spoken words, word-level `<s–e>` timestamps, `[FULL CAPTION]`, `[SEGMENT CAPTION]`,
-         and candidate `[VOCAL BURST]` annotations in one unified pass.
+5-Stage Architecture (Single Python Environment — Zero MOSS Dependency!):
+  1. Expressive ASR & Annotation (`Nemotron-3.5-Transcribe-30B-A4B` + `DoRA-128 v3` default, or `v2`):
+       - Processes arbitrary-length audio in 45.0 s chunks (T=0.4, top_p=0.92, no_repeat_ngram_size=28).
+       - Produces spoken words, word-level `<s–e>` timestamps, `[FULL CAPTION]` speaker profiles,
+         per-sentence `[SEGMENT CAPTION]` directed captions, and candidate `[VOCAL BURST]` annotations
+         in one unified pass.
   2. Acoustic Vocal-Burst Verification Gate (`EarsBurstGate` / EARS-Medium):
        - Verifies every DoRA `[VOCAL BURST]` against 50 Hz EARS-Medium acoustic evidence
          (`thr_frame=0.32`, `thr_onset=0.35`, `±0.25 s` collar, `0.20 s` temporal NMS).
@@ -20,10 +21,18 @@
        - Runs Round-4 SOTA `cluster_speakers_loobic_consensus()` (Clean Multi-View Consensus + Multi-Scale Spectral +
          Leave-One-Out vMF-BIC + Inter-Centroid Repulsion γ=4.0 + Duration-Weighted Spherical EM + Hard Cannot-Link).
        - Optionally matches discovered global clusters to an enrollment roster (`--roster`).
+  5. Acoustic Scene Graph & Multi-Track Reconciliation (`laion/acoustic-scene-graph`):
+       - Runs LAION's 9.05B mono Acoustic Scene Graph model (native 32 kHz `SpatialCueBranch`) on the
+         full-bandwidth audio for soundscapes, SFX, music, physical acoustic regimes / distance cues
+         (`close`, `room`, `distant`, `non_diegetic`), radial motion, and directed relative-loudness
+         (`-3..+3`) + semantic/causal relationships.
+       - Reconciles ASG speech nodes & relationships via temporal overlap onto Stage 1–4's authoritative
+         DoRA-128 v3 + C4 multi-speaker timeline inside one coherent multi-track structure.
 """
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import re
 import time
@@ -42,6 +51,12 @@ from .boundaries import (
     run_pyannote_segmentation,
 )
 from .ears_gate import BURST_TAG_RE, EarsBurstGate
+from .scene_graph import (
+    DEFAULT_SCENE_GRAPH_MODEL,
+    build_asg_speech_turns,
+    reconcile_scene_graph_with_speech,
+    run_acoustic_scene_graph,
+)
 from .stitcher import (
     C4Embedder,
     LightweightR34Embedder,
@@ -51,7 +66,8 @@ from .stitcher import (
 )
 
 DEFAULT_BASE_MODEL = "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B"
-DEFAULT_DORA_ADAPTER = "laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2"
+DEFAULT_DORA_ADAPTER = "laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3"
+LEGACY_DORA_V2_ADAPTER = "laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2"
 
 DORA_PROMPT = (
     "There are no reference recordings. "
@@ -86,23 +102,35 @@ def run_dora_chunks(
     adapter_model: str = DEFAULT_DORA_ADAPTER,
     chunk_s: float = 45.0,
     temperature: float = 0.4,
-    top_p: float = 0.95,
+    top_p: float = 0.92,
     no_repeat_ngram_size: int = 28,
     max_new_tokens: int = 3600,
     cache_dir: Optional[Path] = None,
 ) -> List[dict]:
-    """Run chunked Nemotron-3.5 + DoRA-128 v2 (Ep1) inference over arbitrary-length audio."""
+    """Run chunked Nemotron-3.5 + DoRA-128 v3 (default) or v2 inference over arbitrary-length audio."""
     import torch
     from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoProcessor
+    from transformers import AutoProcessor
+
+    try:
+        from transformers import AutoModelForMultimodalLM as _AutoBaseModel
+    except ImportError:
+        from transformers import AutoModelForCausalLM as _AutoBaseModel
 
     proc = AutoProcessor.from_pretrained(base_model, trust_remote_code=True)
-    base = AutoModelForCausalLM.from_pretrained(
-        base_model,
-        torch_dtype=torch.bfloat16,
-        device_map="auto",
-        trust_remote_code=True,
-    )
+    load_kw: Dict[str, Any] = {
+        "torch_dtype": torch.bfloat16,
+        "device_map": "auto",
+        "trust_remote_code": True,
+    }
+    try:
+        base = _AutoBaseModel.from_pretrained(base_model, use_kernels=False, **load_kw)
+    except TypeError:
+        base = _AutoBaseModel.from_pretrained(base_model, **load_kw)
+    try:
+        base.model.language_model.set_experts_implementation("grouped_mm")
+    except Exception:
+        pass
     model = PeftModel.from_pretrained(base, adapter_model)
     model.eval()
 
@@ -115,58 +143,65 @@ def run_dora_chunks(
     if cache_dir is not None:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
-    for ci in range(n_chunks):
-        s0 = ci * chunk_s
-        e0 = min(dur_s, (ci + 1) * chunk_s)
-        if e0 - s0 < 0.8:
-            continue
-        cache_p = (cache_dir / f"chunk_{ci:03d}.json") if cache_dir is not None else None
-        if cache_p is not None and cache_p.exists():
-            chunks.append(json.loads(cache_p.read_text(encoding="utf-8")))
-            continue
+    try:
+        for ci in range(n_chunks):
+            s0 = ci * chunk_s
+            e0 = min(dur_s, (ci + 1) * chunk_s)
+            if e0 - s0 < 0.8:
+                continue
+            cache_p = (cache_dir / f"chunk_{ci:03d}.json") if cache_dir is not None else None
+            if cache_p is not None and cache_p.exists():
+                chunks.append(json.loads(cache_p.read_text(encoding="utf-8")))
+                continue
 
-        part = wav16[int(round(s0 * SR)) : int(round(e0 * SR))]
-        msgs = [{"role": "user", "content": [{"type": "text", "text": DORA_PROMPT}, {"type": "audio"}]}]
-        t0 = time.monotonic()
-        with torch.inference_mode():
-            t_aud, r_aud = proc._process_audio([part], return_tensors="pt", sampling_rate=SR, padding=True)
-            out_aud = base.get_audio_features(
-                t_aud["input_features"].to(audio_dev),
-                t_aud["input_features_mask"].to(audio_dev),
-            )
-            feat = out_aud.pooler_output.to(embed_dev)
-            txt = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
-            p0, p1 = txt.split(proc.audio_token)
-            ids = torch.tensor([proc.tokenizer.encode(p0 + r_aud[0] + p1, add_special_tokens=False)], device=embed_dev)
-            emb = base.model._embed_input_ids(ids)
-            aud = feat.to(device=emb.device, dtype=emb.dtype)
-            msk = base.model.get_placeholder_mask(ids, emb, aud)
-            inputs_embeds = emb.masked_scatter(msk, aud)
+            part = wav16[int(round(s0 * SR)) : int(round(e0 * SR))]
+            msgs = [{"role": "user", "content": [{"type": "text", "text": DORA_PROMPT}, {"type": "audio"}]}]
+            t0 = time.monotonic()
+            with torch.inference_mode():
+                t_aud, r_aud = proc._process_audio([part], return_tensors="pt", sampling_rate=SR, padding=True)
+                out_aud = base.get_audio_features(
+                    t_aud["input_features"].to(audio_dev),
+                    t_aud["input_features_mask"].to(audio_dev),
+                )
+                feat = out_aud.pooler_output.to(embed_dev)
+                txt = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+                p0, p1 = txt.split(proc.audio_token)
+                ids = torch.tensor([proc.tokenizer.encode(p0 + r_aud[0] + p1, add_special_tokens=False)], device=embed_dev)
+                emb = base.model._embed_input_ids(ids)
+                aud = feat.to(device=emb.device, dtype=emb.dtype)
+                msk = base.model.get_placeholder_mask(ids, emb, aud)
+                inputs_embeds = emb.masked_scatter(msk, aud)
 
-            gen = model.generate(
-                inputs_embeds=inputs_embeds,
-                max_new_tokens=max_new_tokens,
-                do_sample=(temperature > 0.0),
-                temperature=max(temperature, 1e-5),
-                top_p=top_p,
-                no_repeat_ngram_size=no_repeat_ngram_size,
-                pad_token_id=proc.tokenizer.eos_token_id,
-            )
-            pred = proc.tokenizer.decode(gen[0], skip_special_tokens=True).strip()
+                gen = model.generate(
+                    inputs_embeds=inputs_embeds,
+                    max_new_tokens=max_new_tokens,
+                    do_sample=(temperature > 0.0),
+                    temperature=max(temperature, 1e-5),
+                    top_p=top_p,
+                    no_repeat_ngram_size=no_repeat_ngram_size,
+                    pad_token_id=proc.tokenizer.eos_token_id,
+                )
+                pred = proc.tokenizer.decode(gen[0], skip_special_tokens=True).strip()
 
-        rec = {
-            "chunk_idx": ci,
-            "chunk_start_s": round(s0, 3),
-            "chunk_end_s": round(e0, 3),
-            "audio_s": round(e0 - s0, 3),
-            "generated_tokens": int(gen.shape[1]),
-            "hit_limit": bool(gen.shape[1] >= max_new_tokens - 2),
-            "wall_s": round(time.monotonic() - t0, 2),
-            "prediction": pred,
-        }
-        if cache_p is not None:
-            cache_p.write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
-        chunks.append(rec)
+            rec = {
+                "chunk_idx": ci,
+                "chunk_start_s": round(s0, 3),
+                "chunk_end_s": round(e0, 3),
+                "audio_s": round(e0 - s0, 3),
+                "generated_tokens": int(gen.shape[1]),
+                "hit_limit": bool(gen.shape[1] >= max_new_tokens - 2),
+                "wall_s": round(time.monotonic() - t0, 2),
+                "prediction": pred,
+            }
+            if cache_p is not None:
+                cache_p.write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
+            chunks.append(rec)
+    finally:
+        # Free Nemotron-3.5 VRAM cleanly before downstream EARS / PyAnnote / C4 / Stage 5 Scene Graph
+        del model, base, proc
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
     return chunks
 
 
@@ -277,10 +312,13 @@ def assemble_v2_annotation(
     gated_predictions: Optional[List[str]] = None,
     ears_stats: Optional[List[dict]] = None,
     speaker_map: Optional[Dict[int, Dict[str, object]]] = None,
+    scene_graph: Optional[Dict[str, Any]] = None,
+    scene_graph_model: str = DEFAULT_SCENE_GRAPH_MODEL,
     duration_s: float = 0.0,
     metadata: Optional[dict] = None,
 ) -> dict:
-    """Unify DoRA-v2 words, emotion/segment captions & EARS-verified bursts with refined global speakers."""
+    """Unify DoRA-v3/v2 words, directed captions, speaker profiles & EARS-verified bursts with
+    refined global speakers and (optionally) Stage 5 Acoustic Scene Graph soundscapes & relations."""
     all_words: List[dict] = []
     all_seg_caps: List[dict] = []
     all_full_caps: List[dict] = []
@@ -359,12 +397,24 @@ def assemble_v2_annotation(
     for mt in merged_turns:
         s0, e0 = mt["start_s"], mt["end_s"]
         mt["text"] = " ".join(w["word"] for w in mt["words"])
-        # Best overlapping segment captions
-        sc = [c["caption"] for c in all_seg_caps if min(e0, c["end_s"]) - max(s0, c["start_s"]) > 0.15]
-        # Deduplicate preserving order
-        mt["segment_captions"] = list(dict.fromkeys(sc))
-        fc = [c["caption"] for c in all_full_caps if min(e0, c["end_s"]) - max(s0, c["start_s"]) > 0.25]
-        mt["voice_caption"] = fc[0] if fc else ""
+        # Best overlapping segment / directed captions (both plain strings and timed spans)
+        sc_objs = [c for c in all_seg_caps if min(e0, c["end_s"]) - max(s0, c["start_s"]) > 0.15]
+        mt["segment_captions"] = list(dict.fromkeys(c["caption"] for c in sc_objs))
+        mt["directed_captions"] = [
+            {"start_s": c["start_s"], "end_s": c["end_s"], "caption": c["caption"]}
+            for c in sc_objs
+        ]
+        # Rank overlapping [FULL CAPTION] voice/paragraph profiles by overlap duration
+        fc_ranked = sorted(
+            (
+                (min(e0, c["end_s"]) - max(s0, c["start_s"]), c["caption"])
+                for c in all_full_caps
+                if min(e0, c["end_s"]) - max(s0, c["start_s"]) > 0.25
+            ),
+            key=lambda x: x[0],
+            reverse=True,
+        )
+        mt["voice_caption"] = fc_ranked[0][1] if fc_ranked else ""
         mt["bursts"] = turn_bursts[mt["turn_idx"]]
 
         # Build clean inline script block
@@ -383,8 +433,8 @@ def assemble_v2_annotation(
     n_drop_b = sum(s.get("n_dropped_bursts", 0) for s in (ears_stats or []))
     spk_counts = Counter(int(x) for x in global_ids if int(x) > 0)
 
-    return {
-        "pipeline_version": "v2-dora-ears-pyaseg-c4",
+    speech_result = {
+        "pipeline_version": "v3-dora3-ears-pyaseg-c4",
         "duration_s": round(duration_s, 3),
         "n_speakers": len(spk_counts),
         "n_turns": len(merged_turns),
@@ -425,6 +475,7 @@ def assemble_v2_annotation(
                 "end_s": mt["end_s"],
                 "text": mt["text"],
                 "segment_captions": mt["segment_captions"],
+                "directed_captions": mt["directed_captions"],
                 "voice_caption": mt["voice_caption"],
                 "bursts": mt["bursts"],
             }
@@ -435,18 +486,31 @@ def assemble_v2_annotation(
         "inline": "\n\n".join(inline_lines),
         "metadata": metadata or {},
     }
+    return reconcile_scene_graph_with_speech(
+        speech_result,
+        scene_graph,
+        scene_graph_model=scene_graph_model,
+    )
 
 
 def run_v2_cli(argv: Optional[List[str]] = None) -> None:
     p = argparse.ArgumentParser(
         prog="voice-annotate",
-        description="Universal Voice Annotation Pipeline (Default v2: Nemotron-3.5 DoRA-128 v2 + EARS-Medium Gate + PyAnnote 3.1 Boundaries + Round-4 C4 Speaker Ensemble)",
+        description=(
+            "Universal Voice & Acoustic Scene Annotation Pipeline "
+            "(Default: Nemotron-3.5 DoRA-128 v3 + EARS-Medium Gate + PyAnnote 3.1 Boundaries "
+            "+ Round-4 C4 Speaker Ensemble + LAION Acoustic Scene Graph)"
+        ),
     )
     p.add_argument("--audio", type=Path, required=True, help="Input audio file (FLAC/WAV/MP3, any length up to 60+ min)")
     p.add_argument("--out", type=Path, required=True, help="Output directory for JSON + readable transcript")
     p.add_argument("--models-dir", type=Path, default=Path("weights"), help="Directory prepared by `scripts/fetch_models.py` (for C4 & EARS)")
     p.add_argument("--base-model", default=DEFAULT_BASE_MODEL, help="Base Nemotron-3.5 model ID or local path")
-    p.add_argument("--adapter", default=DEFAULT_DORA_ADAPTER, help="DoRA-128 v2 adapter ID or local path")
+    p.add_argument(
+        "--adapter",
+        default=DEFAULT_DORA_ADAPTER,
+        help=f"Expressive DoRA adapter ID or local path (default: {DEFAULT_DORA_ADAPTER}; v2 also supported via {LEGACY_DORA_V2_ADAPTER})",
+    )
     p.add_argument("--boundary-mode", choices=["pyannote", "dora-split"], default="pyannote", help="Turn-boundary refinement mode (default: pyannote)")
     p.add_argument("--embedder", choices=["c4", "r34"], default="c4", help="Speaker embedder: `c4` (4-model SOTA) or `r34` (26 MB lightweight)")
     p.add_argument("--no-ears-gate", action="store_true", help="Disable EARS-Medium acoustic vocal-burst verification gate")
@@ -456,9 +520,48 @@ def run_v2_cli(argv: Optional[List[str]] = None) -> None:
     p.add_argument("--pyannote-json", type=Path, default=None, help="Optional precomputed PyAnnote segments JSON")
     p.add_argument("--chunk-s", type=float, default=45.0, help="ASR chunk length in seconds (default: 45.0)")
     p.add_argument("--temperature", type=float, default=0.4, help="DoRA decoding temperature (default: 0.4)")
-    p.add_argument("--top-p", type=float, default=0.95, help="DoRA decoding top_p (default: 0.95)")
+    p.add_argument("--top-p", type=float, default=0.92, help="DoRA decoding top_p (default: 0.92, recommended for DoRA-128 v3)")
     p.add_argument("--no-repeat-ngram-size", type=int, default=28, help="Loop guard n-gram size (default: 28)")
-    p.add_argument("--device", default="cuda:0", help="CUDA device for EARS, PyAnnote & C4 (default: cuda:0)")
+    p.add_argument("--device", default="cuda:0", help="CUDA device for EARS, PyAnnote, C4 & Scene Graph (default: cuda:0)")
+
+    # Stage 5: Acoustic Scene Graph (`laion/acoustic-scene-graph`) for SFX, music, distance & relationships
+    p.add_argument(
+        "--no-scene-graph",
+        action="store_true",
+        help="Disable Stage 5 Acoustic Scene Graph (`laion/acoustic-scene-graph`) for speech-only annotation",
+    )
+    p.add_argument(
+        "--scene-graph-model",
+        default=DEFAULT_SCENE_GRAPH_MODEL,
+        help=f"Acoustic Scene Graph model ID or local path (default: {DEFAULT_SCENE_GRAPH_MODEL})",
+    )
+    p.add_argument(
+        "--scene-graph-mode",
+        choices=["scene_graph", "hierarchical"],
+        default="scene_graph",
+        help="Acoustic Scene Graph output mode: `scene_graph` (events + regimes + relations) or `hierarchical` (+ scene summary)",
+    )
+    p.add_argument(
+        "--scene-graph-device",
+        default=None,
+        help="Device for Stage 5 Acoustic Scene Graph (`cuda:0` or `cpu`; defaults to --device)",
+    )
+    p.add_argument(
+        "--scene-graph-endpoint",
+        default=None,
+        help="Optional remote SGLang/vLLM endpoint URL for Stage 5 Acoustic Scene Graph (avoids loading local 9B weights)",
+    )
+    p.add_argument(
+        "--scene-graph-json",
+        type=Path,
+        default=None,
+        help="Optional precomputed `laion/acoustic-scene-graph` JSON file to reconcile onto Stage 1–4 speech turns",
+    )
+    p.add_argument(
+        "--scene-graph-standalone",
+        action="store_true",
+        help="Run Acoustic Scene Graph without injecting Stage 1–4 `speech_turns` (pure overlap reconciliation)",
+    )
     a = p.parse_args(argv)
 
     a.out.mkdir(parents=True, exist_ok=True)
@@ -466,7 +569,7 @@ def run_v2_cli(argv: Optional[List[str]] = None) -> None:
     wav16 = load_audio_16k(a.audio)
     dur_s = len(wav16) / float(SR)
 
-    # Stage 1: Chunked Expressive ASR (Nemotron-3.5 + DoRA-128 v2 Ep1)
+    # Stage 1: Chunked Expressive ASR (Nemotron-3.5 + DoRA-128 v3 default)
     if a.chunks_dir is not None:
         chunks = [json.loads(fp.read_text(encoding="utf-8")) for fp in sorted(a.chunks_dir.glob("chunk_*.json"))]
     else:
@@ -494,6 +597,8 @@ def run_v2_cli(argv: Optional[List[str]] = None) -> None:
             cleaned, st = gate.gate_prediction(ch["prediction"], wav16[s0:e0])
             gated_preds.append(cleaned)
             ears_stats.append(st)
+        del gate
+        gc.collect()
 
     # Stage 3 & 4: Turn-Boundary Refinement ("Scissors") + Round-4 Speaker Ensemble ("Voice Detective")
     embedder = (
@@ -527,39 +632,80 @@ def run_v2_cli(argv: Optional[List[str]] = None) -> None:
             roster_embs[alias] = embedder.embed_crop(rw) if hasattr(embedder, "embed_crop") else {"r34": embedder.embed(rw)}
         speaker_map = match_clusters_to_roster(embs, global_ids, crop_durs, roster_embs)
 
-    # Stage 5: Unified Timeline Assembly
-    result = assemble_v2_annotation(
+    del embedder
+    gc.collect()
+
+    # Preliminary speech-only assembly so Stage 5 can condition directly on globally diarized turns
+    base_meta = {
+        "audio": str(a.audio),
+        "base_model": a.base_model,
+        "adapter": a.adapter,
+        "boundary_mode": a.boundary_mode,
+        "embedder": a.embedder,
+        "temperature": a.temperature,
+        "top_p": a.top_p,
+        "no_repeat_ngram_size": a.no_repeat_ngram_size,
+        "scene_graph_enabled": not a.no_scene_graph,
+        "scene_graph_model": None if a.no_scene_graph else a.scene_graph_model,
+        "scene_graph_mode": None if a.no_scene_graph else a.scene_graph_mode,
+    }
+    speech_only = assemble_v2_annotation(
         chunks,
         refined_turns,
         global_ids,
         gated_predictions=gated_preds,
         ears_stats=ears_stats,
         speaker_map=speaker_map,
+        scene_graph=None,
         duration_s=dur_s,
-        metadata={
-            "audio": str(a.audio),
-            "boundary_mode": a.boundary_mode,
-            "embedder": a.embedder,
-            "temperature": a.temperature,
-            "top_p": a.top_p,
-            "no_repeat_ngram_size": a.no_repeat_ngram_size,
-            "wall_s": round(time.monotonic() - t_start, 2),
-        },
+        metadata=base_meta,
     )
+
+    # Stage 5: Acoustic Scene Graph (`laion/acoustic-scene-graph`) on native full-bandwidth audio
+    scene_graph_raw: Optional[Dict[str, Any]] = None
+    if not a.no_scene_graph:
+        if a.scene_graph_json is not None:
+            scene_graph_raw = json.loads(a.scene_graph_json.read_text(encoding="utf-8"))
+        else:
+            injected_turns = None if a.scene_graph_standalone else build_asg_speech_turns(speech_only)
+            scene_graph_raw = run_acoustic_scene_graph(
+                a.audio,
+                model_id=a.scene_graph_model,
+                mode=a.scene_graph_mode,
+                speech_turns=injected_turns,
+                device=a.scene_graph_device or a.device,
+                endpoint=a.scene_graph_endpoint,
+            )
+            raw_asg_path = a.out / f"{a.audio.stem}_scene_graph_raw.json"
+            raw_asg_path.write_text(json.dumps(scene_graph_raw, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    # Unified Multi-Track Timeline + Scene Graph Reconciliation
+    result = reconcile_scene_graph_with_speech(
+        speech_only,
+        scene_graph_raw,
+        scene_graph_model=a.scene_graph_model,
+    )
+    result["metadata"]["wall_s"] = round(time.monotonic() - t_start, 2)
+
     out_json = a.out / f"{a.audio.stem}_annotated.json"
     out_txt = a.out / f"{a.audio.stem}_transcript.txt"
     out_json.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     out_txt.write_text(result["inline"] + "\n", encoding="utf-8")
+    sg_sum = result.get("scene_graph_summary") or {}
     print(
         json.dumps(
             {
                 "output_json": str(out_json),
                 "output_txt": str(out_txt),
+                "adapter": a.adapter,
                 "duration_s": result["duration_s"],
                 "n_speakers": result["n_speakers"],
                 "n_turns": result["n_turns"],
                 "n_words": result["n_words"],
                 "n_verified_bursts": result["n_verified_bursts"],
+                "n_sfx": sg_sum.get("n_sfx", 0),
+                "n_music": sg_sum.get("n_music", 0),
+                "n_relations": sg_sum.get("n_relations_reconciled", 0),
                 "wall_s": result["metadata"]["wall_s"],
             },
             indent=2,

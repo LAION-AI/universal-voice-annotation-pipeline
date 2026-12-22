@@ -1,7 +1,10 @@
-"""Unified CLI for the Universal Voice Annotation Pipeline.
+"""Unified CLI for the Universal Voice & Acoustic Scene Annotation Pipeline.
 
-Default (v2 Best-Practice 60-Minute Pipeline):
+Default (5-Stage 60-Minute Pipeline — DoRA-128 v3 + EARS + C4 + LAION Acoustic Scene Graph):
     voice-annotate --audio recording_60m.flac --out runs/out/
+
+Speech-Only Mode (skip Stage 5 Acoustic Scene Graph):
+    voice-annotate --audio recording_60m.flac --out runs/out/ --no-scene-graph
 
 Legacy (v1 Modular Pipeline — Base Nemotron + 4-Branch Verifier + EARS + MOSS-Audio-8B):
     voice-annotate legacy manifest.jsonl weights/models.json runs/out/ [legacy flags...]

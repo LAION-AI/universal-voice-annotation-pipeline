@@ -1,0 +1,81 @@
+=== SCENE SUMMARY ===
+Tense indoor nighttime investigation during a rainstorm as a door slams, glass shatters nearby, and distant sirens approach outside over a non-diegetic suspense cello score.
+
+=== SPEAKERS ===
+- Detective Lena (2 turns | 6.0s | regime=close): Composed adult female alto speaking in a crisp, measured cadence close to the mic.
+- Marcus (1 turn | 3.2s | regime=close): Low gravelly adult male baritone speaking in an urgent, hushed tone.
+- Speaker 3 (1 turn | 1.7s | regime=room): Energetic young adult male tenor speaking from mid-room distance.
+- Speaker 4 (1 turn | 1.9s | regime=close): Bright young adult female soprano with shaky, heightened breath support.
+- Speaker 5 (1 turn | 2.8s | regime=distant): Older adult male bass speaking firmly from the far end of the corridor.
+- Speaker 6 (1 turn | 2.4s | regime=room): Warm middle-aged female mezzo-soprano with a soft, trembling delivery.
+- Speaker 7 (1 turn | 2.5s | regime=close): Crisp young adult male baritone speaking quickly over a handheld radio.
+- Speaker 8 (1 turn | 2.1s | regime=room): Raspy older female contralto with a dry, sardonic inflection.
+
+=== MULTI-TRACK TIMELINE ===
+
+[SFX_000] SFX <0.00–44.80> | regime=room (stationary): Steady rain pattering against tall glass windows in a quiet stone hallway.
+
+[SPK_T000] Detective Lena <0.60–4.05> | regime=close (stationary)
+  [EMOTION/DELIVERY: Open the briefing calmly while rain taps outside.]
+  [VOCAL BURST VB_000 4.20–4.75 | Controlled steady exhalation sigh]
+  Everyone stay inside until the perimeter clears.
+
+[MUS_000] MUSIC <4.90–18.00> | regime=non_diegetic (n/a): Low suspenseful cello and muted synthesizer pulse underscore.
+
+[SPK_T001] Marcus <5.50–8.75> | regime=close (stationary)
+  [EMOTION/DELIVERY: Whisper an urgent warning over the rising score.]
+  Lena, somebody just forced the north gate.
+
+[SFX_001] SFX <9.60–10.35> | regime=room (stationary): Heavy wooden door slamming shut with a resonant indoor thud.
+
+[SPK_T002] Speaker 3 <10.30–12.00> | regime=room (stationary)
+  [EMOTION/DELIVERY: Call out nervously across the hallway.]
+  [VOCAL BURST VB_001 12.15–12.75 | Short nervous chuckle]
+  Did you hear that door?
+
+[SFX_002] SFX <13.90–14.65> | regime=close (stationary): Sharp crash of a glass windowpane shattering nearby.
+
+[SPK_T003] Speaker 4 <15.20–17.05> | regime=close (stationary)
+  [EMOTION/DELIVERY: React in sudden shock right after glass shatters.]
+  [VOCAL BURST VB_002 14.55–15.10 | Sharp startled gasp]
+  Watch out, the window!
+
+[SPK_T004] Speaker 5 <18.70–21.45> | regime=distant (stationary)
+  [EMOTION/DELIVERY: Shout an authoritative command from down the hall.]
+  Lock the archive room right now!
+
+[SFX_003] SFX <21.50–24.20> | regime=room (receding): Rapid leather footsteps hurrying away down the stone hallway.
+
+[SPK_T005] Speaker 6 <24.00–26.40> | regime=room (stationary)
+  [EMOTION/DELIVERY: Speak tearfully while trying to steady her breathing.]
+  [VOCAL BURST VB_003 26.55–27.35 | Quiet trembling sob]
+  We can't leave him out there.
+
+[SFX_004] SFX <27.00–38.50> | regime=distant (approaching): Emergency police sirens wailing and growing louder outside in the rain.
+
+[SPK_T006] Speaker 7 <28.40–30.95> | regime=close (stationary)
+  [EMOTION/DELIVERY: Deliver a clipped tactical update.]
+  Unit four is two blocks away.
+
+[BG_SPK_000] BG_SPEECH (S9) <31.60–32.95> | regime=distant (stationary): Muffled indistinct crowd shouts outside on the wet street.
+
+[SPK_T007] Speaker 8 <33.90–36.05> | regime=room (stationary)
+  [EMOTION/DELIVERY: Mutter skeptically under her breath.]
+  [VOCAL BURST VB_004 33.25–33.75 | Dry throat-clearing cough]
+  Just in time, as usual.
+
+[SPK_T008] Detective Lena <38.80–41.30> | regime=close (stationary)
+  [EMOTION/DELIVERY: Close the exchange with firm resolve.]
+  Move to the stairwell, everyone.
+
+=== ACOUSTIC & SEMANTIC RELATIONSHIPS ===
+SFX_000 (sfx) -> SPK_T000 (Detective Lena) [loudness=-2]: Steady window rain stays softly in the background beneath Detective Lena.
+MUS_000 (music) -> SPK_T001 (Marcus) [loudness=-1]: The non-diegetic cello pulse swells softly underneath Marcus's hushed warning.
+SFX_001 (sfx) -> SPK_T002 (Speaker 3) [loudness=+2]: The loud slamming door directly startles Speaker 3 into calling out across the room.
+SFX_002 (sfx) -> VB_002 (Speaker 4) [loudness=+2]: The close shattering glass immediately triggers the startled gasp.
+SFX_002 (sfx) -> SPK_T003 (Speaker 4) [loudness=+1]: The shattering glass precedes and causes Speaker 4's panicked warning.
+SPK_T002 (Speaker 3) -> SPK_T003 (Speaker 4) [loudness=0]: Speaker 3's nervous question is followed by Speaker 4's alarmed cry after the crash.
+SPK_T004 (Speaker 5) -> SFX_003 (sfx) [loudness=+1]: Following Speaker 5's distant command, hurried footsteps recede down the corridor.
+SFX_004 (sfx) -> SPK_T006 (Speaker 7) [loudness=-1]: Approaching exterior sirens rise in the distance while Speaker 7 reports over the radio.
+SFX_004 (sfx) -> BG_SPK_000 (background_speech) [loudness=+2]: The approaching sirens overpower muffled crowd shouts outside on the street.
+SPK_T008 (Detective Lena) -> SFX_000 (sfx) [loudness=+2]: Detective Lena speaks clearly in the foreground over the continuing rain.

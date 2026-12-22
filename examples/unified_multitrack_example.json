@@ -1,0 +1,2244 @@
+{
+  "pipeline_version": "v3-dora3-ears-pyaseg-c4-asg",
+  "duration_s": 45.0,
+  "n_speakers": 8,
+  "n_turns": 9,
+  "n_words": 51,
+  "n_verified_bursts": 5,
+  "ears_gate_summary": {
+    "enabled": true,
+    "raw_bursts": 7,
+    "kept_bursts": 5,
+    "dropped_bursts": 2
+  },
+  "speakers": [
+    {
+      "speaker_id": 1,
+      "label": "Detective Lena",
+      "n_refined_segments": 2,
+      "matched_roster": true,
+      "roster_score": 0.78,
+      "general_caption": "Composed adult female alto speaking in a crisp, measured cadence close to the mic.",
+      "voice_captions": [
+        "Composed adult female alto speaking in a crisp, measured cadence close to the mic."
+      ],
+      "paragraph_captions": [
+        {
+          "start_s": 0.6,
+          "end_s": 41.3,
+          "caption": "Composed adult female alto speaking in a crisp, measured cadence close to the mic."
+        }
+      ],
+      "n_turns": 2,
+      "n_verified_bursts": 1,
+      "total_speech_s": 5.95,
+      "dominant_acoustic_regime": "close",
+      "acoustic_regime_seconds": {
+        "close": 5.95
+      }
+    },
+    {
+      "speaker_id": 2,
+      "label": "Marcus",
+      "n_refined_segments": 1,
+      "matched_roster": true,
+      "roster_score": 0.74,
+      "general_caption": "Low gravelly adult male baritone speaking in an urgent, hushed tone.",
+      "voice_captions": [
+        "Low gravelly adult male baritone speaking in an urgent, hushed tone."
+      ],
+      "paragraph_captions": [
+        {
+          "start_s": 5.5,
+          "end_s": 8.75,
+          "caption": "Low gravelly adult male baritone speaking in an urgent, hushed tone."
+        }
+      ],
+      "n_turns": 1,
+      "n_verified_bursts": 0,
+      "total_speech_s": 3.25,
+      "dominant_acoustic_regime": "close",
+      "acoustic_regime_seconds": {
+        "close": 3.25
+      }
+    },
+    {
+      "speaker_id": 3,
+      "label": "Speaker 3",
+      "n_refined_segments": 1,
+      "matched_roster": false,
+      "roster_score": 0.19,
+      "general_caption": "Energetic young adult male tenor speaking from mid-room distance.",
+      "voice_captions": [
+        "Energetic young adult male tenor speaking from mid-room distance."
+      ],
+      "paragraph_captions": [
+        {
+          "start_s": 10.3,
+          "end_s": 12.0,
+          "caption": "Energetic young adult male tenor speaking from mid-room distance."
+        }
+      ],
+      "n_turns": 1,
+      "n_verified_bursts": 1,
+      "total_speech_s": 1.7,
+      "dominant_acoustic_regime": "room",
+      "acoustic_regime_seconds": {
+        "room": 1.7
+      }
+    },
+    {
+      "speaker_id": 4,
+      "label": "Speaker 4",
+      "n_refined_segments": 1,
+      "matched_roster": false,
+      "roster_score": 0.14,
+      "general_caption": "Bright young adult female soprano with shaky, heightened breath support.",
+      "voice_captions": [
+        "Bright young adult female soprano with shaky, heightened breath support."
+      ],
+      "paragraph_captions": [
+        {
+          "start_s": 15.2,
+          "end_s": 17.05,
+          "caption": "Bright young adult female soprano with shaky, heightened breath support."
+        }
+      ],
+      "n_turns": 1,
+      "n_verified_bursts": 1,
+      "total_speech_s": 1.85,
+      "dominant_acoustic_regime": "close",
+      "acoustic_regime_seconds": {
+        "close": 1.85
+      }
+    },
+    {
+      "speaker_id": 5,
+      "label": "Speaker 5",
+      "n_refined_segments": 1,
+      "matched_roster": false,
+      "roster_score": 0.17,
+      "general_caption": "Older adult male bass speaking firmly from the far end of the corridor.",
+      "voice_captions": [
+        "Older adult male bass speaking firmly from the far end of the corridor."
+      ],
+      "paragraph_captions": [
+        {
+          "start_s": 18.7,
+          "end_s": 21.45,
+          "caption": "Older adult male bass speaking firmly from the far end of the corridor."
+        }
+      ],
+      "n_turns": 1,
+      "n_verified_bursts": 0,
+      "total_speech_s": 2.75,
+      "dominant_acoustic_regime": "distant",
+      "acoustic_regime_seconds": {
+        "distant": 2.75
+      }
+    },
+    {
+      "speaker_id": 6,
+      "label": "Speaker 6",
+      "n_refined_segments": 1,
+      "matched_roster": false,
+      "roster_score": 0.12,
+      "general_caption": "Warm middle-aged female mezzo-soprano with a soft, trembling delivery.",
+      "voice_captions": [
+        "Warm middle-aged female mezzo-soprano with a soft, trembling delivery."
+      ],
+      "paragraph_captions": [
+        {
+          "start_s": 24.0,
+          "end_s": 26.4,
+          "caption": "Warm middle-aged female mezzo-soprano with a soft, trembling delivery."
+        }
+      ],
+      "n_turns": 1,
+      "n_verified_bursts": 1,
+      "total_speech_s": 2.4,
+      "dominant_acoustic_regime": "room",
+      "acoustic_regime_seconds": {
+        "room": 2.4
+      }
+    },
+    {
+      "speaker_id": 7,
+      "label": "Speaker 7",
+      "n_refined_segments": 1,
+      "matched_roster": false,
+      "roster_score": 0.21,
+      "general_caption": "Crisp young adult male baritone speaking quickly over a handheld radio.",
+      "voice_captions": [
+        "Crisp young adult male baritone speaking quickly over a handheld radio."
+      ],
+      "paragraph_captions": [
+        {
+          "start_s": 28.4,
+          "end_s": 30.95,
+          "caption": "Crisp young adult male baritone speaking quickly over a handheld radio."
+        }
+      ],
+      "n_turns": 1,
+      "n_verified_bursts": 0,
+      "total_speech_s": 2.55,
+      "dominant_acoustic_regime": "close",
+      "acoustic_regime_seconds": {
+        "close": 2.55
+      }
+    },
+    {
+      "speaker_id": 8,
+      "label": "Speaker 8",
+      "n_refined_segments": 1,
+      "matched_roster": false,
+      "roster_score": 0.15,
+      "general_caption": "Raspy older female contralto with a dry, sardonic inflection.",
+      "voice_captions": [
+        "Raspy older female contralto with a dry, sardonic inflection."
+      ],
+      "paragraph_captions": [
+        {
+          "start_s": 33.9,
+          "end_s": 36.05,
+          "caption": "Raspy older female contralto with a dry, sardonic inflection."
+        }
+      ],
+      "n_turns": 1,
+      "n_verified_bursts": 1,
+      "total_speech_s": 2.15,
+      "dominant_acoustic_regime": "room",
+      "acoustic_regime_seconds": {
+        "room": 2.15
+      }
+    }
+  ],
+  "refined_diarization": [
+    {
+      "start_s": 0.5,
+      "end_s": 4.9,
+      "speaker_id": 1,
+      "speaker": "Detective Lena",
+      "sole_spans": [
+        [
+          0.5,
+          4.9
+        ]
+      ]
+    },
+    {
+      "start_s": 5.4,
+      "end_s": 9.1,
+      "speaker_id": 2,
+      "speaker": "Marcus",
+      "sole_spans": [
+        [
+          5.4,
+          9.1
+        ]
+      ]
+    },
+    {
+      "start_s": 10.2,
+      "end_s": 13.0,
+      "speaker_id": 3,
+      "speaker": "Speaker 3",
+      "sole_spans": [
+        [
+          10.2,
+          13.0
+        ]
+      ]
+    },
+    {
+      "start_s": 14.4,
+      "end_s": 17.3,
+      "speaker_id": 4,
+      "speaker": "Speaker 4",
+      "sole_spans": [
+        [
+          14.4,
+          17.3
+        ]
+      ]
+    },
+    {
+      "start_s": 18.5,
+      "end_s": 21.8,
+      "speaker_id": 5,
+      "speaker": "Speaker 5",
+      "sole_spans": [
+        [
+          18.5,
+          21.8
+        ]
+      ]
+    },
+    {
+      "start_s": 23.8,
+      "end_s": 27.6,
+      "speaker_id": 6,
+      "speaker": "Speaker 6",
+      "sole_spans": [
+        [
+          23.8,
+          27.6
+        ]
+      ]
+    },
+    {
+      "start_s": 28.2,
+      "end_s": 31.3,
+      "speaker_id": 7,
+      "speaker": "Speaker 7",
+      "sole_spans": [
+        [
+          28.2,
+          31.3
+        ]
+      ]
+    },
+    {
+      "start_s": 33.1,
+      "end_s": 36.4,
+      "speaker_id": 8,
+      "speaker": "Speaker 8",
+      "sole_spans": [
+        [
+          33.1,
+          36.4
+        ]
+      ]
+    },
+    {
+      "start_s": 38.6,
+      "end_s": 41.6,
+      "speaker_id": 1,
+      "speaker": "Detective Lena",
+      "sole_spans": [
+        [
+          38.6,
+          41.6
+        ]
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "turn_idx": 0,
+      "speaker_id": 1,
+      "speaker": "Detective Lena",
+      "start_s": 0.6,
+      "end_s": 4.05,
+      "text": "Everyone stay inside until the perimeter clears.",
+      "segment_captions": [
+        "Open the briefing calmly while rain taps outside."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 0.6,
+          "end_s": 4.05,
+          "caption": "Open the briefing calmly while rain taps outside."
+        }
+      ],
+      "voice_caption": "Composed adult female alto speaking in a crisp, measured cadence close to the mic.",
+      "bursts": [
+        {
+          "start_s": 4.2,
+          "end_s": 4.75,
+          "description": "Controlled steady exhalation sigh",
+          "node_id": "VB_000"
+        }
+      ],
+      "node_id": "SPK_T000",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E2"
+      ],
+      "asg_match_iou": 0.812,
+      "asg_delivery_captions": [
+        "Calm adult female voice issuing instructions close to the microphone."
+      ]
+    },
+    {
+      "turn_idx": 1,
+      "speaker_id": 2,
+      "speaker": "Marcus",
+      "start_s": 5.5,
+      "end_s": 8.75,
+      "text": "Lena, somebody just forced the north gate.",
+      "segment_captions": [
+        "Whisper an urgent warning over the rising score."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 5.5,
+          "end_s": 8.75,
+          "caption": "Whisper an urgent warning over the rising score."
+        }
+      ],
+      "voice_caption": "Low gravelly adult male baritone speaking in an urgent, hushed tone.",
+      "bursts": [],
+      "node_id": "SPK_T001",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E4"
+      ],
+      "asg_match_iou": 0.915,
+      "asg_delivery_captions": [
+        "Hushed male voice whispering an urgent warning."
+      ]
+    },
+    {
+      "turn_idx": 2,
+      "speaker_id": 3,
+      "speaker": "Speaker 3",
+      "start_s": 10.3,
+      "end_s": 12.0,
+      "text": "Did you hear that door?",
+      "segment_captions": [
+        "Call out nervously across the hallway."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 10.3,
+          "end_s": 12.0,
+          "caption": "Call out nervously across the hallway."
+        }
+      ],
+      "voice_caption": "Energetic young adult male tenor speaking from mid-room distance.",
+      "bursts": [
+        {
+          "start_s": 12.15,
+          "end_s": 12.75,
+          "description": "Short nervous chuckle",
+          "node_id": "VB_001"
+        }
+      ],
+      "node_id": "SPK_T002",
+      "track": "speech",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E6"
+      ],
+      "asg_match_iou": 0.654,
+      "asg_delivery_captions": [
+        "Nervous male voice calling out from mid-room distance."
+      ]
+    },
+    {
+      "turn_idx": 3,
+      "speaker_id": 4,
+      "speaker": "Speaker 4",
+      "start_s": 15.2,
+      "end_s": 17.05,
+      "text": "Watch out, the window!",
+      "segment_captions": [
+        "React in sudden shock right after glass shatters."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 15.2,
+          "end_s": 17.05,
+          "caption": "React in sudden shock right after glass shatters."
+        }
+      ],
+      "voice_caption": "Bright young adult female soprano with shaky, heightened breath support.",
+      "bursts": [
+        {
+          "start_s": 14.55,
+          "end_s": 15.1,
+          "description": "Sharp startled gasp",
+          "node_id": "VB_002"
+        }
+      ],
+      "node_id": "SPK_T003",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E9"
+      ],
+      "asg_match_iou": 0.712,
+      "asg_delivery_captions": [
+        "Shaky female voice shouting a warning about the window."
+      ]
+    },
+    {
+      "turn_idx": 4,
+      "speaker_id": 5,
+      "speaker": "Speaker 5",
+      "start_s": 18.7,
+      "end_s": 21.45,
+      "text": "Lock the archive room right now!",
+      "segment_captions": [
+        "Shout an authoritative command from down the hall."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 18.7,
+          "end_s": 21.45,
+          "caption": "Shout an authoritative command from down the hall."
+        }
+      ],
+      "voice_caption": "Older adult male bass speaking firmly from the far end of the corridor.",
+      "bursts": [],
+      "node_id": "SPK_T004",
+      "track": "speech",
+      "acoustic_regime": "distant",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E10"
+      ],
+      "asg_match_iou": 0.859,
+      "asg_delivery_captions": [
+        "Authoritative male voice echoing from down a reverberant corridor."
+      ]
+    },
+    {
+      "turn_idx": 5,
+      "speaker_id": 6,
+      "speaker": "Speaker 6",
+      "start_s": 24.0,
+      "end_s": 26.4,
+      "text": "We can't leave him out there.",
+      "segment_captions": [
+        "Speak tearfully while trying to steady her breathing."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 24.0,
+          "end_s": 26.4,
+          "caption": "Speak tearfully while trying to steady her breathing."
+        }
+      ],
+      "voice_caption": "Warm middle-aged female mezzo-soprano with a soft, trembling delivery.",
+      "bursts": [
+        {
+          "start_s": 26.55,
+          "end_s": 27.35,
+          "description": "Quiet trembling sob",
+          "node_id": "VB_003"
+        }
+      ],
+      "node_id": "SPK_T005",
+      "track": "speech",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E12"
+      ],
+      "asg_match_iou": 0.658,
+      "asg_delivery_captions": [
+        "Soft tearful female voice speaking in the room."
+      ]
+    },
+    {
+      "turn_idx": 6,
+      "speaker_id": 7,
+      "speaker": "Speaker 7",
+      "start_s": 28.4,
+      "end_s": 30.95,
+      "text": "Unit four is two blocks away.",
+      "segment_captions": [
+        "Deliver a clipped tactical update."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 28.4,
+          "end_s": 30.95,
+          "caption": "Deliver a clipped tactical update."
+        }
+      ],
+      "voice_caption": "Crisp young adult male baritone speaking quickly over a handheld radio.",
+      "bursts": [],
+      "node_id": "SPK_T006",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E14"
+      ],
+      "asg_match_iou": 0.864,
+      "asg_delivery_captions": [
+        "Band-limited male voice speaking over a close handheld radio."
+      ]
+    },
+    {
+      "turn_idx": 7,
+      "speaker_id": 8,
+      "speaker": "Speaker 8",
+      "start_s": 33.9,
+      "end_s": 36.05,
+      "text": "Just in time, as usual.",
+      "segment_captions": [
+        "Mutter skeptically under her breath."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 33.9,
+          "end_s": 36.05,
+          "caption": "Mutter skeptically under her breath."
+        }
+      ],
+      "voice_caption": "Raspy older female contralto with a dry, sardonic inflection.",
+      "bursts": [
+        {
+          "start_s": 33.25,
+          "end_s": 33.75,
+          "description": "Dry throat-clearing cough",
+          "node_id": "VB_004"
+        }
+      ],
+      "node_id": "SPK_T007",
+      "track": "speech",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E16"
+      ],
+      "asg_match_iou": 0.672,
+      "asg_delivery_captions": [
+        "Dry raspy female voice muttering skeptically."
+      ]
+    },
+    {
+      "turn_idx": 8,
+      "speaker_id": 1,
+      "speaker": "Detective Lena",
+      "start_s": 38.8,
+      "end_s": 41.3,
+      "text": "Move to the stairwell, everyone.",
+      "segment_captions": [
+        "Close the exchange with firm resolve."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 38.8,
+          "end_s": 41.3,
+          "caption": "Close the exchange with firm resolve."
+        }
+      ],
+      "voice_caption": "Composed adult female alto speaking in a crisp, measured cadence close to the mic.",
+      "bursts": [],
+      "node_id": "SPK_T008",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E17"
+      ],
+      "asg_match_iou": 0.862,
+      "asg_delivery_captions": [
+        "Firm female voice giving a final directive close to the microphone."
+      ]
+    }
+  ],
+  "events": [
+    {
+      "start_s": 4.2,
+      "end_s": 4.75,
+      "description": "Controlled steady exhalation sigh",
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "start_s": 12.15,
+      "end_s": 12.75,
+      "description": "Short nervous chuckle",
+      "speaker_id": 3,
+      "speaker": "Speaker 3"
+    },
+    {
+      "start_s": 14.55,
+      "end_s": 15.1,
+      "description": "Sharp startled gasp",
+      "speaker_id": 4,
+      "speaker": "Speaker 4"
+    },
+    {
+      "start_s": 26.55,
+      "end_s": 27.35,
+      "description": "Quiet trembling sob",
+      "speaker_id": 6,
+      "speaker": "Speaker 6"
+    },
+    {
+      "start_s": 33.25,
+      "end_s": 33.75,
+      "description": "Dry throat-clearing cough",
+      "speaker_id": 8,
+      "speaker": "Speaker 8"
+    }
+  ],
+  "words": [
+    {
+      "word": "Everyone",
+      "start_s": 0.6,
+      "end_s": 1.1,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "stay",
+      "start_s": 1.15,
+      "end_s": 1.5,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "inside",
+      "start_s": 1.55,
+      "end_s": 2.05,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "until",
+      "start_s": 2.1,
+      "end_s": 2.45,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "the",
+      "start_s": 2.5,
+      "end_s": 2.65,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "perimeter",
+      "start_s": 2.7,
+      "end_s": 3.35,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "clears.",
+      "start_s": 3.4,
+      "end_s": 4.05,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "Lena,",
+      "start_s": 5.5,
+      "end_s": 5.95,
+      "speaker_id": 2,
+      "speaker": "Marcus"
+    },
+    {
+      "word": "somebody",
+      "start_s": 6.05,
+      "end_s": 6.65,
+      "speaker_id": 2,
+      "speaker": "Marcus"
+    },
+    {
+      "word": "just",
+      "start_s": 6.7,
+      "end_s": 7.0,
+      "speaker_id": 2,
+      "speaker": "Marcus"
+    },
+    {
+      "word": "forced",
+      "start_s": 7.05,
+      "end_s": 7.5,
+      "speaker_id": 2,
+      "speaker": "Marcus"
+    },
+    {
+      "word": "the",
+      "start_s": 7.55,
+      "end_s": 7.7,
+      "speaker_id": 2,
+      "speaker": "Marcus"
+    },
+    {
+      "word": "north",
+      "start_s": 7.75,
+      "end_s": 8.15,
+      "speaker_id": 2,
+      "speaker": "Marcus"
+    },
+    {
+      "word": "gate.",
+      "start_s": 8.2,
+      "end_s": 8.75,
+      "speaker_id": 2,
+      "speaker": "Marcus"
+    },
+    {
+      "word": "Did",
+      "start_s": 10.3,
+      "end_s": 10.55,
+      "speaker_id": 3,
+      "speaker": "Speaker 3"
+    },
+    {
+      "word": "you",
+      "start_s": 10.6,
+      "end_s": 10.8,
+      "speaker_id": 3,
+      "speaker": "Speaker 3"
+    },
+    {
+      "word": "hear",
+      "start_s": 10.85,
+      "end_s": 11.15,
+      "speaker_id": 3,
+      "speaker": "Speaker 3"
+    },
+    {
+      "word": "that",
+      "start_s": 11.2,
+      "end_s": 11.5,
+      "speaker_id": 3,
+      "speaker": "Speaker 3"
+    },
+    {
+      "word": "door?",
+      "start_s": 11.55,
+      "end_s": 12.0,
+      "speaker_id": 3,
+      "speaker": "Speaker 3"
+    },
+    {
+      "word": "Watch",
+      "start_s": 15.2,
+      "end_s": 15.65,
+      "speaker_id": 4,
+      "speaker": "Speaker 4"
+    },
+    {
+      "word": "out,",
+      "start_s": 15.7,
+      "end_s": 16.05,
+      "speaker_id": 4,
+      "speaker": "Speaker 4"
+    },
+    {
+      "word": "the",
+      "start_s": 16.1,
+      "end_s": 16.25,
+      "speaker_id": 4,
+      "speaker": "Speaker 4"
+    },
+    {
+      "word": "window!",
+      "start_s": 16.3,
+      "end_s": 17.05,
+      "speaker_id": 4,
+      "speaker": "Speaker 4"
+    },
+    {
+      "word": "Lock",
+      "start_s": 18.7,
+      "end_s": 19.1,
+      "speaker_id": 5,
+      "speaker": "Speaker 5"
+    },
+    {
+      "word": "the",
+      "start_s": 19.15,
+      "end_s": 19.3,
+      "speaker_id": 5,
+      "speaker": "Speaker 5"
+    },
+    {
+      "word": "archive",
+      "start_s": 19.35,
+      "end_s": 19.95,
+      "speaker_id": 5,
+      "speaker": "Speaker 5"
+    },
+    {
+      "word": "room",
+      "start_s": 20.0,
+      "end_s": 20.4,
+      "speaker_id": 5,
+      "speaker": "Speaker 5"
+    },
+    {
+      "word": "right",
+      "start_s": 20.45,
+      "end_s": 20.8,
+      "speaker_id": 5,
+      "speaker": "Speaker 5"
+    },
+    {
+      "word": "now!",
+      "start_s": 20.85,
+      "end_s": 21.45,
+      "speaker_id": 5,
+      "speaker": "Speaker 5"
+    },
+    {
+      "word": "We",
+      "start_s": 24.0,
+      "end_s": 24.25,
+      "speaker_id": 6,
+      "speaker": "Speaker 6"
+    },
+    {
+      "word": "can't",
+      "start_s": 24.3,
+      "end_s": 24.7,
+      "speaker_id": 6,
+      "speaker": "Speaker 6"
+    },
+    {
+      "word": "leave",
+      "start_s": 24.75,
+      "end_s": 25.1,
+      "speaker_id": 6,
+      "speaker": "Speaker 6"
+    },
+    {
+      "word": "him",
+      "start_s": 25.15,
+      "end_s": 25.45,
+      "speaker_id": 6,
+      "speaker": "Speaker 6"
+    },
+    {
+      "word": "out",
+      "start_s": 25.5,
+      "end_s": 25.8,
+      "speaker_id": 6,
+      "speaker": "Speaker 6"
+    },
+    {
+      "word": "there.",
+      "start_s": 25.85,
+      "end_s": 26.4,
+      "speaker_id": 6,
+      "speaker": "Speaker 6"
+    },
+    {
+      "word": "Unit",
+      "start_s": 28.4,
+      "end_s": 28.8,
+      "speaker_id": 7,
+      "speaker": "Speaker 7"
+    },
+    {
+      "word": "four",
+      "start_s": 28.85,
+      "end_s": 29.2,
+      "speaker_id": 7,
+      "speaker": "Speaker 7"
+    },
+    {
+      "word": "is",
+      "start_s": 29.25,
+      "end_s": 29.45,
+      "speaker_id": 7,
+      "speaker": "Speaker 7"
+    },
+    {
+      "word": "two",
+      "start_s": 29.5,
+      "end_s": 29.8,
+      "speaker_id": 7,
+      "speaker": "Speaker 7"
+    },
+    {
+      "word": "blocks",
+      "start_s": 29.85,
+      "end_s": 30.35,
+      "speaker_id": 7,
+      "speaker": "Speaker 7"
+    },
+    {
+      "word": "away.",
+      "start_s": 30.4,
+      "end_s": 30.95,
+      "speaker_id": 7,
+      "speaker": "Speaker 7"
+    },
+    {
+      "word": "Just",
+      "start_s": 33.9,
+      "end_s": 34.25,
+      "speaker_id": 8,
+      "speaker": "Speaker 8"
+    },
+    {
+      "word": "in",
+      "start_s": 34.3,
+      "end_s": 34.5,
+      "speaker_id": 8,
+      "speaker": "Speaker 8"
+    },
+    {
+      "word": "time,",
+      "start_s": 34.55,
+      "end_s": 35.05,
+      "speaker_id": 8,
+      "speaker": "Speaker 8"
+    },
+    {
+      "word": "as",
+      "start_s": 35.1,
+      "end_s": 35.3,
+      "speaker_id": 8,
+      "speaker": "Speaker 8"
+    },
+    {
+      "word": "usual.",
+      "start_s": 35.35,
+      "end_s": 36.05,
+      "speaker_id": 8,
+      "speaker": "Speaker 8"
+    },
+    {
+      "word": "Move",
+      "start_s": 38.8,
+      "end_s": 39.2,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "to",
+      "start_s": 39.25,
+      "end_s": 39.45,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "the",
+      "start_s": 39.5,
+      "end_s": 39.65,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "stairwell,",
+      "start_s": 39.7,
+      "end_s": 40.45,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    },
+    {
+      "word": "everyone.",
+      "start_s": 40.5,
+      "end_s": 41.3,
+      "speaker_id": 1,
+      "speaker": "Detective Lena"
+    }
+  ],
+  "inline": "=== SCENE SUMMARY ===\nTense indoor nighttime investigation during a rainstorm as a door slams, glass shatters nearby, and distant sirens approach outside over a non-diegetic suspense cello score.\n\n=== SPEAKERS ===\n- Detective Lena (2 turns | 6.0s | regime=close): Composed adult female alto speaking in a crisp, measured cadence close to the mic.\n- Marcus (1 turn | 3.2s | regime=close): Low gravelly adult male baritone speaking in an urgent, hushed tone.\n- Speaker 3 (1 turn | 1.7s | regime=room): Energetic young adult male tenor speaking from mid-room distance.\n- Speaker 4 (1 turn | 1.9s | regime=close): Bright young adult female soprano with shaky, heightened breath support.\n- Speaker 5 (1 turn | 2.8s | regime=distant): Older adult male bass speaking firmly from the far end of the corridor.\n- Speaker 6 (1 turn | 2.4s | regime=room): Warm middle-aged female mezzo-soprano with a soft, trembling delivery.\n- Speaker 7 (1 turn | 2.5s | regime=close): Crisp young adult male baritone speaking quickly over a handheld radio.\n- Speaker 8 (1 turn | 2.1s | regime=room): Raspy older female contralto with a dry, sardonic inflection.\n\n=== MULTI-TRACK TIMELINE ===\n\n[SFX_000] SFX <0.00–44.80> | regime=room (stationary): Steady rain pattering against tall glass windows in a quiet stone hallway.\n\n[SPK_T000] Detective Lena <0.60–4.05> | regime=close (stationary)\n  [EMOTION/DELIVERY: Open the briefing calmly while rain taps outside.]\n  [VOCAL BURST VB_000 4.20–4.75 | Controlled steady exhalation sigh]\n  Everyone stay inside until the perimeter clears.\n\n[MUS_000] MUSIC <4.90–18.00> | regime=non_diegetic (n/a): Low suspenseful cello and muted synthesizer pulse underscore.\n\n[SPK_T001] Marcus <5.50–8.75> | regime=close (stationary)\n  [EMOTION/DELIVERY: Whisper an urgent warning over the rising score.]\n  Lena, somebody just forced the north gate.\n\n[SFX_001] SFX <9.60–10.35> | regime=room (stationary): Heavy wooden door slamming shut with a resonant indoor thud.\n\n[SPK_T002] Speaker 3 <10.30–12.00> | regime=room (stationary)\n  [EMOTION/DELIVERY: Call out nervously across the hallway.]\n  [VOCAL BURST VB_001 12.15–12.75 | Short nervous chuckle]\n  Did you hear that door?\n\n[SFX_002] SFX <13.90–14.65> | regime=close (stationary): Sharp crash of a glass windowpane shattering nearby.\n\n[SPK_T003] Speaker 4 <15.20–17.05> | regime=close (stationary)\n  [EMOTION/DELIVERY: React in sudden shock right after glass shatters.]\n  [VOCAL BURST VB_002 14.55–15.10 | Sharp startled gasp]\n  Watch out, the window!\n\n[SPK_T004] Speaker 5 <18.70–21.45> | regime=distant (stationary)\n  [EMOTION/DELIVERY: Shout an authoritative command from down the hall.]\n  Lock the archive room right now!\n\n[SFX_003] SFX <21.50–24.20> | regime=room (receding): Rapid leather footsteps hurrying away down the stone hallway.\n\n[SPK_T005] Speaker 6 <24.00–26.40> | regime=room (stationary)\n  [EMOTION/DELIVERY: Speak tearfully while trying to steady her breathing.]\n  [VOCAL BURST VB_003 26.55–27.35 | Quiet trembling sob]\n  We can't leave him out there.\n\n[SFX_004] SFX <27.00–38.50> | regime=distant (approaching): Emergency police sirens wailing and growing louder outside in the rain.\n\n[SPK_T006] Speaker 7 <28.40–30.95> | regime=close (stationary)\n  [EMOTION/DELIVERY: Deliver a clipped tactical update.]\n  Unit four is two blocks away.\n\n[BG_SPK_000] BG_SPEECH (S9) <31.60–32.95> | regime=distant (stationary): Muffled indistinct crowd shouts outside on the wet street.\n\n[SPK_T007] Speaker 8 <33.90–36.05> | regime=room (stationary)\n  [EMOTION/DELIVERY: Mutter skeptically under her breath.]\n  [VOCAL BURST VB_004 33.25–33.75 | Dry throat-clearing cough]\n  Just in time, as usual.\n\n[SPK_T008] Detective Lena <38.80–41.30> | regime=close (stationary)\n  [EMOTION/DELIVERY: Close the exchange with firm resolve.]\n  Move to the stairwell, everyone.\n\n=== ACOUSTIC & SEMANTIC RELATIONSHIPS ===\nSFX_000 (sfx) -> SPK_T000 (Detective Lena) [loudness=-2]: Steady window rain stays softly in the background beneath Detective Lena.\nMUS_000 (music) -> SPK_T001 (Marcus) [loudness=-1]: The non-diegetic cello pulse swells softly underneath Marcus's hushed warning.\nSFX_001 (sfx) -> SPK_T002 (Speaker 3) [loudness=+2]: The loud slamming door directly startles Speaker 3 into calling out across the room.\nSFX_002 (sfx) -> VB_002 (Speaker 4) [loudness=+2]: The close shattering glass immediately triggers the startled gasp.\nSFX_002 (sfx) -> SPK_T003 (Speaker 4) [loudness=+1]: The shattering glass precedes and causes Speaker 4's panicked warning.\nSPK_T002 (Speaker 3) -> SPK_T003 (Speaker 4) [loudness=0]: Speaker 3's nervous question is followed by Speaker 4's alarmed cry after the crash.\nSPK_T004 (Speaker 5) -> SFX_003 (sfx) [loudness=+1]: Following Speaker 5's distant command, hurried footsteps recede down the corridor.\nSFX_004 (sfx) -> SPK_T006 (Speaker 7) [loudness=-1]: Approaching exterior sirens rise in the distance while Speaker 7 reports over the radio.\nSFX_004 (sfx) -> BG_SPK_000 (background_speech) [loudness=+2]: The approaching sirens overpower muffled crowd shouts outside on the street.\nSPK_T008 (Detective Lena) -> SFX_000 (sfx) [loudness=+2]: Detective Lena speaks clearly in the foreground over the continuing rain.",
+  "metadata": {
+    "audio": "demo_8spk_rainstorm_drama_45s.flac",
+    "base_model": "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+    "adapter": "laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3",
+    "boundary_mode": "pyannote",
+    "embedder": "c4",
+    "scene_graph_enabled": true,
+    "scene_graph_model": "laion/acoustic-scene-graph",
+    "scene_graph_mode": "hierarchical",
+    "note": "Synthetic 8-speaker multi-track fixture demonstrating Stage 1–4 + Stage 5 overlap reconciliation."
+  },
+  "tracks": {
+    "speech": [
+      {
+        "turn_idx": 0,
+        "speaker_id": 1,
+        "speaker": "Detective Lena",
+        "start_s": 0.6,
+        "end_s": 4.05,
+        "text": "Everyone stay inside until the perimeter clears.",
+        "segment_captions": [
+          "Open the briefing calmly while rain taps outside."
+        ],
+        "directed_captions": [
+          {
+            "start_s": 0.6,
+            "end_s": 4.05,
+            "caption": "Open the briefing calmly while rain taps outside."
+          }
+        ],
+        "voice_caption": "Composed adult female alto speaking in a crisp, measured cadence close to the mic.",
+        "bursts": [
+          {
+            "start_s": 4.2,
+            "end_s": 4.75,
+            "description": "Controlled steady exhalation sigh",
+            "node_id": "VB_000"
+          }
+        ],
+        "node_id": "SPK_T000",
+        "track": "speech",
+        "acoustic_regime": "close",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E2"
+        ],
+        "asg_match_iou": 0.812,
+        "asg_delivery_captions": [
+          "Calm adult female voice issuing instructions close to the microphone."
+        ]
+      },
+      {
+        "turn_idx": 1,
+        "speaker_id": 2,
+        "speaker": "Marcus",
+        "start_s": 5.5,
+        "end_s": 8.75,
+        "text": "Lena, somebody just forced the north gate.",
+        "segment_captions": [
+          "Whisper an urgent warning over the rising score."
+        ],
+        "directed_captions": [
+          {
+            "start_s": 5.5,
+            "end_s": 8.75,
+            "caption": "Whisper an urgent warning over the rising score."
+          }
+        ],
+        "voice_caption": "Low gravelly adult male baritone speaking in an urgent, hushed tone.",
+        "bursts": [],
+        "node_id": "SPK_T001",
+        "track": "speech",
+        "acoustic_regime": "close",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E4"
+        ],
+        "asg_match_iou": 0.915,
+        "asg_delivery_captions": [
+          "Hushed male voice whispering an urgent warning."
+        ]
+      },
+      {
+        "turn_idx": 2,
+        "speaker_id": 3,
+        "speaker": "Speaker 3",
+        "start_s": 10.3,
+        "end_s": 12.0,
+        "text": "Did you hear that door?",
+        "segment_captions": [
+          "Call out nervously across the hallway."
+        ],
+        "directed_captions": [
+          {
+            "start_s": 10.3,
+            "end_s": 12.0,
+            "caption": "Call out nervously across the hallway."
+          }
+        ],
+        "voice_caption": "Energetic young adult male tenor speaking from mid-room distance.",
+        "bursts": [
+          {
+            "start_s": 12.15,
+            "end_s": 12.75,
+            "description": "Short nervous chuckle",
+            "node_id": "VB_001"
+          }
+        ],
+        "node_id": "SPK_T002",
+        "track": "speech",
+        "acoustic_regime": "room",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E6"
+        ],
+        "asg_match_iou": 0.654,
+        "asg_delivery_captions": [
+          "Nervous male voice calling out from mid-room distance."
+        ]
+      },
+      {
+        "turn_idx": 3,
+        "speaker_id": 4,
+        "speaker": "Speaker 4",
+        "start_s": 15.2,
+        "end_s": 17.05,
+        "text": "Watch out, the window!",
+        "segment_captions": [
+          "React in sudden shock right after glass shatters."
+        ],
+        "directed_captions": [
+          {
+            "start_s": 15.2,
+            "end_s": 17.05,
+            "caption": "React in sudden shock right after glass shatters."
+          }
+        ],
+        "voice_caption": "Bright young adult female soprano with shaky, heightened breath support.",
+        "bursts": [
+          {
+            "start_s": 14.55,
+            "end_s": 15.1,
+            "description": "Sharp startled gasp",
+            "node_id": "VB_002"
+          }
+        ],
+        "node_id": "SPK_T003",
+        "track": "speech",
+        "acoustic_regime": "close",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E9"
+        ],
+        "asg_match_iou": 0.712,
+        "asg_delivery_captions": [
+          "Shaky female voice shouting a warning about the window."
+        ]
+      },
+      {
+        "turn_idx": 4,
+        "speaker_id": 5,
+        "speaker": "Speaker 5",
+        "start_s": 18.7,
+        "end_s": 21.45,
+        "text": "Lock the archive room right now!",
+        "segment_captions": [
+          "Shout an authoritative command from down the hall."
+        ],
+        "directed_captions": [
+          {
+            "start_s": 18.7,
+            "end_s": 21.45,
+            "caption": "Shout an authoritative command from down the hall."
+          }
+        ],
+        "voice_caption": "Older adult male bass speaking firmly from the far end of the corridor.",
+        "bursts": [],
+        "node_id": "SPK_T004",
+        "track": "speech",
+        "acoustic_regime": "distant",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E10"
+        ],
+        "asg_match_iou": 0.859,
+        "asg_delivery_captions": [
+          "Authoritative male voice echoing from down a reverberant corridor."
+        ]
+      },
+      {
+        "turn_idx": 5,
+        "speaker_id": 6,
+        "speaker": "Speaker 6",
+        "start_s": 24.0,
+        "end_s": 26.4,
+        "text": "We can't leave him out there.",
+        "segment_captions": [
+          "Speak tearfully while trying to steady her breathing."
+        ],
+        "directed_captions": [
+          {
+            "start_s": 24.0,
+            "end_s": 26.4,
+            "caption": "Speak tearfully while trying to steady her breathing."
+          }
+        ],
+        "voice_caption": "Warm middle-aged female mezzo-soprano with a soft, trembling delivery.",
+        "bursts": [
+          {
+            "start_s": 26.55,
+            "end_s": 27.35,
+            "description": "Quiet trembling sob",
+            "node_id": "VB_003"
+          }
+        ],
+        "node_id": "SPK_T005",
+        "track": "speech",
+        "acoustic_regime": "room",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E12"
+        ],
+        "asg_match_iou": 0.658,
+        "asg_delivery_captions": [
+          "Soft tearful female voice speaking in the room."
+        ]
+      },
+      {
+        "turn_idx": 6,
+        "speaker_id": 7,
+        "speaker": "Speaker 7",
+        "start_s": 28.4,
+        "end_s": 30.95,
+        "text": "Unit four is two blocks away.",
+        "segment_captions": [
+          "Deliver a clipped tactical update."
+        ],
+        "directed_captions": [
+          {
+            "start_s": 28.4,
+            "end_s": 30.95,
+            "caption": "Deliver a clipped tactical update."
+          }
+        ],
+        "voice_caption": "Crisp young adult male baritone speaking quickly over a handheld radio.",
+        "bursts": [],
+        "node_id": "SPK_T006",
+        "track": "speech",
+        "acoustic_regime": "close",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E14"
+        ],
+        "asg_match_iou": 0.864,
+        "asg_delivery_captions": [
+          "Band-limited male voice speaking over a close handheld radio."
+        ]
+      },
+      {
+        "turn_idx": 7,
+        "speaker_id": 8,
+        "speaker": "Speaker 8",
+        "start_s": 33.9,
+        "end_s": 36.05,
+        "text": "Just in time, as usual.",
+        "segment_captions": [
+          "Mutter skeptically under her breath."
+        ],
+        "directed_captions": [
+          {
+            "start_s": 33.9,
+            "end_s": 36.05,
+            "caption": "Mutter skeptically under her breath."
+          }
+        ],
+        "voice_caption": "Raspy older female contralto with a dry, sardonic inflection.",
+        "bursts": [
+          {
+            "start_s": 33.25,
+            "end_s": 33.75,
+            "description": "Dry throat-clearing cough",
+            "node_id": "VB_004"
+          }
+        ],
+        "node_id": "SPK_T007",
+        "track": "speech",
+        "acoustic_regime": "room",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E16"
+        ],
+        "asg_match_iou": 0.672,
+        "asg_delivery_captions": [
+          "Dry raspy female voice muttering skeptically."
+        ]
+      },
+      {
+        "turn_idx": 8,
+        "speaker_id": 1,
+        "speaker": "Detective Lena",
+        "start_s": 38.8,
+        "end_s": 41.3,
+        "text": "Move to the stairwell, everyone.",
+        "segment_captions": [
+          "Close the exchange with firm resolve."
+        ],
+        "directed_captions": [
+          {
+            "start_s": 38.8,
+            "end_s": 41.3,
+            "caption": "Close the exchange with firm resolve."
+          }
+        ],
+        "voice_caption": "Composed adult female alto speaking in a crisp, measured cadence close to the mic.",
+        "bursts": [],
+        "node_id": "SPK_T008",
+        "track": "speech",
+        "acoustic_regime": "close",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E17"
+        ],
+        "asg_match_iou": 0.862,
+        "asg_delivery_captions": [
+          "Firm female voice giving a final directive close to the microphone."
+        ]
+      }
+    ],
+    "vocal_bursts": [
+      {
+        "start_s": 4.2,
+        "end_s": 4.75,
+        "description": "Controlled steady exhalation sigh",
+        "speaker_id": 1,
+        "speaker": "Detective Lena",
+        "node_id": "VB_000",
+        "track": "vocal_burst",
+        "acoustic_regime": "close",
+        "motion": "stationary",
+        "asg_matched_event_ids": [],
+        "turn_idx": 0
+      },
+      {
+        "start_s": 12.15,
+        "end_s": 12.75,
+        "description": "Short nervous chuckle",
+        "speaker_id": 3,
+        "speaker": "Speaker 3",
+        "node_id": "VB_001",
+        "track": "vocal_burst",
+        "acoustic_regime": "room",
+        "motion": "stationary",
+        "asg_matched_event_ids": [],
+        "turn_idx": 2
+      },
+      {
+        "start_s": 14.55,
+        "end_s": 15.1,
+        "description": "Sharp startled gasp",
+        "speaker_id": 4,
+        "speaker": "Speaker 4",
+        "node_id": "VB_002",
+        "track": "vocal_burst",
+        "acoustic_regime": "close",
+        "motion": "stationary",
+        "asg_matched_event_ids": [
+          "E8"
+        ],
+        "turn_idx": 3
+      },
+      {
+        "start_s": 26.55,
+        "end_s": 27.35,
+        "description": "Quiet trembling sob",
+        "speaker_id": 6,
+        "speaker": "Speaker 6",
+        "node_id": "VB_003",
+        "track": "vocal_burst",
+        "acoustic_regime": "room",
+        "motion": "stationary",
+        "asg_matched_event_ids": [],
+        "turn_idx": 5
+      },
+      {
+        "start_s": 33.25,
+        "end_s": 33.75,
+        "description": "Dry throat-clearing cough",
+        "speaker_id": 8,
+        "speaker": "Speaker 8",
+        "node_id": "VB_004",
+        "track": "vocal_burst",
+        "acoustic_regime": "room",
+        "motion": "stationary",
+        "asg_matched_event_ids": [],
+        "turn_idx": 7
+      }
+    ],
+    "sfx": [
+      {
+        "node_id": "SFX_000",
+        "track": "sfx",
+        "start_s": 0.0,
+        "end_s": 44.8,
+        "category": "sfx",
+        "acoustic_regime": "room",
+        "motion": "stationary",
+        "caption": "Steady rain pattering against tall glass windows in a quiet stone hallway.",
+        "asg_event_id": "E1",
+        "source": "acoustic_scene_graph"
+      },
+      {
+        "node_id": "SFX_001",
+        "track": "sfx",
+        "start_s": 9.6,
+        "end_s": 10.35,
+        "category": "sfx",
+        "acoustic_regime": "room",
+        "motion": "stationary",
+        "caption": "Heavy wooden door slamming shut with a resonant indoor thud.",
+        "asg_event_id": "E5",
+        "source": "acoustic_scene_graph"
+      },
+      {
+        "node_id": "SFX_002",
+        "track": "sfx",
+        "start_s": 13.9,
+        "end_s": 14.65,
+        "category": "sfx",
+        "acoustic_regime": "close",
+        "motion": "stationary",
+        "caption": "Sharp crash of a glass windowpane shattering nearby.",
+        "asg_event_id": "E7",
+        "source": "acoustic_scene_graph"
+      },
+      {
+        "node_id": "SFX_003",
+        "track": "sfx",
+        "start_s": 21.5,
+        "end_s": 24.2,
+        "category": "sfx",
+        "acoustic_regime": "room",
+        "motion": "receding",
+        "caption": "Rapid leather footsteps hurrying away down the stone hallway.",
+        "asg_event_id": "E11",
+        "source": "acoustic_scene_graph"
+      },
+      {
+        "node_id": "SFX_004",
+        "track": "sfx",
+        "start_s": 27.0,
+        "end_s": 38.5,
+        "category": "sfx",
+        "acoustic_regime": "distant",
+        "motion": "approaching",
+        "caption": "Emergency police sirens wailing and growing louder outside in the rain.",
+        "asg_event_id": "E13",
+        "source": "acoustic_scene_graph"
+      }
+    ],
+    "music": [
+      {
+        "node_id": "MUS_000",
+        "track": "music",
+        "start_s": 4.9,
+        "end_s": 18.0,
+        "category": "music",
+        "acoustic_regime": "non_diegetic",
+        "motion": "n/a",
+        "caption": "Low suspenseful cello and muted synthesizer pulse underscore.",
+        "asg_event_id": "E3",
+        "source": "acoustic_scene_graph"
+      }
+    ],
+    "background_speech": [
+      {
+        "node_id": "BG_SPK_000",
+        "track": "background_speech",
+        "start_s": 31.6,
+        "end_s": 32.95,
+        "category": "speech",
+        "asg_speaker_id": "S9",
+        "acoustic_regime": "distant",
+        "motion": "stationary",
+        "caption": "Muffled indistinct crowd shouts outside on the wet street.",
+        "transcript": "",
+        "asg_event_id": "E15",
+        "source": "acoustic_scene_graph"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "node_id": "SFX_000",
+      "track": "sfx",
+      "start_s": 0.0,
+      "end_s": 44.8,
+      "category": "sfx",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "caption": "Steady rain pattering against tall glass windows in a quiet stone hallway.",
+      "asg_event_id": "E1",
+      "source": "acoustic_scene_graph"
+    },
+    {
+      "turn_idx": 0,
+      "speaker_id": 1,
+      "speaker": "Detective Lena",
+      "start_s": 0.6,
+      "end_s": 4.05,
+      "text": "Everyone stay inside until the perimeter clears.",
+      "segment_captions": [
+        "Open the briefing calmly while rain taps outside."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 0.6,
+          "end_s": 4.05,
+          "caption": "Open the briefing calmly while rain taps outside."
+        }
+      ],
+      "voice_caption": "Composed adult female alto speaking in a crisp, measured cadence close to the mic.",
+      "bursts": [
+        {
+          "start_s": 4.2,
+          "end_s": 4.75,
+          "description": "Controlled steady exhalation sigh",
+          "node_id": "VB_000"
+        }
+      ],
+      "node_id": "SPK_T000",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E2"
+      ],
+      "asg_match_iou": 0.812,
+      "asg_delivery_captions": [
+        "Calm adult female voice issuing instructions close to the microphone."
+      ]
+    },
+    {
+      "start_s": 4.2,
+      "end_s": 4.75,
+      "description": "Controlled steady exhalation sigh",
+      "speaker_id": 1,
+      "speaker": "Detective Lena",
+      "node_id": "VB_000",
+      "track": "vocal_burst",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [],
+      "turn_idx": 0
+    },
+    {
+      "node_id": "MUS_000",
+      "track": "music",
+      "start_s": 4.9,
+      "end_s": 18.0,
+      "category": "music",
+      "acoustic_regime": "non_diegetic",
+      "motion": "n/a",
+      "caption": "Low suspenseful cello and muted synthesizer pulse underscore.",
+      "asg_event_id": "E3",
+      "source": "acoustic_scene_graph"
+    },
+    {
+      "turn_idx": 1,
+      "speaker_id": 2,
+      "speaker": "Marcus",
+      "start_s": 5.5,
+      "end_s": 8.75,
+      "text": "Lena, somebody just forced the north gate.",
+      "segment_captions": [
+        "Whisper an urgent warning over the rising score."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 5.5,
+          "end_s": 8.75,
+          "caption": "Whisper an urgent warning over the rising score."
+        }
+      ],
+      "voice_caption": "Low gravelly adult male baritone speaking in an urgent, hushed tone.",
+      "bursts": [],
+      "node_id": "SPK_T001",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E4"
+      ],
+      "asg_match_iou": 0.915,
+      "asg_delivery_captions": [
+        "Hushed male voice whispering an urgent warning."
+      ]
+    },
+    {
+      "node_id": "SFX_001",
+      "track": "sfx",
+      "start_s": 9.6,
+      "end_s": 10.35,
+      "category": "sfx",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "caption": "Heavy wooden door slamming shut with a resonant indoor thud.",
+      "asg_event_id": "E5",
+      "source": "acoustic_scene_graph"
+    },
+    {
+      "turn_idx": 2,
+      "speaker_id": 3,
+      "speaker": "Speaker 3",
+      "start_s": 10.3,
+      "end_s": 12.0,
+      "text": "Did you hear that door?",
+      "segment_captions": [
+        "Call out nervously across the hallway."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 10.3,
+          "end_s": 12.0,
+          "caption": "Call out nervously across the hallway."
+        }
+      ],
+      "voice_caption": "Energetic young adult male tenor speaking from mid-room distance.",
+      "bursts": [
+        {
+          "start_s": 12.15,
+          "end_s": 12.75,
+          "description": "Short nervous chuckle",
+          "node_id": "VB_001"
+        }
+      ],
+      "node_id": "SPK_T002",
+      "track": "speech",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E6"
+      ],
+      "asg_match_iou": 0.654,
+      "asg_delivery_captions": [
+        "Nervous male voice calling out from mid-room distance."
+      ]
+    },
+    {
+      "start_s": 12.15,
+      "end_s": 12.75,
+      "description": "Short nervous chuckle",
+      "speaker_id": 3,
+      "speaker": "Speaker 3",
+      "node_id": "VB_001",
+      "track": "vocal_burst",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [],
+      "turn_idx": 2
+    },
+    {
+      "node_id": "SFX_002",
+      "track": "sfx",
+      "start_s": 13.9,
+      "end_s": 14.65,
+      "category": "sfx",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "caption": "Sharp crash of a glass windowpane shattering nearby.",
+      "asg_event_id": "E7",
+      "source": "acoustic_scene_graph"
+    },
+    {
+      "start_s": 14.55,
+      "end_s": 15.1,
+      "description": "Sharp startled gasp",
+      "speaker_id": 4,
+      "speaker": "Speaker 4",
+      "node_id": "VB_002",
+      "track": "vocal_burst",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E8"
+      ],
+      "turn_idx": 3
+    },
+    {
+      "turn_idx": 3,
+      "speaker_id": 4,
+      "speaker": "Speaker 4",
+      "start_s": 15.2,
+      "end_s": 17.05,
+      "text": "Watch out, the window!",
+      "segment_captions": [
+        "React in sudden shock right after glass shatters."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 15.2,
+          "end_s": 17.05,
+          "caption": "React in sudden shock right after glass shatters."
+        }
+      ],
+      "voice_caption": "Bright young adult female soprano with shaky, heightened breath support.",
+      "bursts": [
+        {
+          "start_s": 14.55,
+          "end_s": 15.1,
+          "description": "Sharp startled gasp",
+          "node_id": "VB_002"
+        }
+      ],
+      "node_id": "SPK_T003",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E9"
+      ],
+      "asg_match_iou": 0.712,
+      "asg_delivery_captions": [
+        "Shaky female voice shouting a warning about the window."
+      ]
+    },
+    {
+      "turn_idx": 4,
+      "speaker_id": 5,
+      "speaker": "Speaker 5",
+      "start_s": 18.7,
+      "end_s": 21.45,
+      "text": "Lock the archive room right now!",
+      "segment_captions": [
+        "Shout an authoritative command from down the hall."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 18.7,
+          "end_s": 21.45,
+          "caption": "Shout an authoritative command from down the hall."
+        }
+      ],
+      "voice_caption": "Older adult male bass speaking firmly from the far end of the corridor.",
+      "bursts": [],
+      "node_id": "SPK_T004",
+      "track": "speech",
+      "acoustic_regime": "distant",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E10"
+      ],
+      "asg_match_iou": 0.859,
+      "asg_delivery_captions": [
+        "Authoritative male voice echoing from down a reverberant corridor."
+      ]
+    },
+    {
+      "node_id": "SFX_003",
+      "track": "sfx",
+      "start_s": 21.5,
+      "end_s": 24.2,
+      "category": "sfx",
+      "acoustic_regime": "room",
+      "motion": "receding",
+      "caption": "Rapid leather footsteps hurrying away down the stone hallway.",
+      "asg_event_id": "E11",
+      "source": "acoustic_scene_graph"
+    },
+    {
+      "turn_idx": 5,
+      "speaker_id": 6,
+      "speaker": "Speaker 6",
+      "start_s": 24.0,
+      "end_s": 26.4,
+      "text": "We can't leave him out there.",
+      "segment_captions": [
+        "Speak tearfully while trying to steady her breathing."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 24.0,
+          "end_s": 26.4,
+          "caption": "Speak tearfully while trying to steady her breathing."
+        }
+      ],
+      "voice_caption": "Warm middle-aged female mezzo-soprano with a soft, trembling delivery.",
+      "bursts": [
+        {
+          "start_s": 26.55,
+          "end_s": 27.35,
+          "description": "Quiet trembling sob",
+          "node_id": "VB_003"
+        }
+      ],
+      "node_id": "SPK_T005",
+      "track": "speech",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E12"
+      ],
+      "asg_match_iou": 0.658,
+      "asg_delivery_captions": [
+        "Soft tearful female voice speaking in the room."
+      ]
+    },
+    {
+      "start_s": 26.55,
+      "end_s": 27.35,
+      "description": "Quiet trembling sob",
+      "speaker_id": 6,
+      "speaker": "Speaker 6",
+      "node_id": "VB_003",
+      "track": "vocal_burst",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [],
+      "turn_idx": 5
+    },
+    {
+      "node_id": "SFX_004",
+      "track": "sfx",
+      "start_s": 27.0,
+      "end_s": 38.5,
+      "category": "sfx",
+      "acoustic_regime": "distant",
+      "motion": "approaching",
+      "caption": "Emergency police sirens wailing and growing louder outside in the rain.",
+      "asg_event_id": "E13",
+      "source": "acoustic_scene_graph"
+    },
+    {
+      "turn_idx": 6,
+      "speaker_id": 7,
+      "speaker": "Speaker 7",
+      "start_s": 28.4,
+      "end_s": 30.95,
+      "text": "Unit four is two blocks away.",
+      "segment_captions": [
+        "Deliver a clipped tactical update."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 28.4,
+          "end_s": 30.95,
+          "caption": "Deliver a clipped tactical update."
+        }
+      ],
+      "voice_caption": "Crisp young adult male baritone speaking quickly over a handheld radio.",
+      "bursts": [],
+      "node_id": "SPK_T006",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E14"
+      ],
+      "asg_match_iou": 0.864,
+      "asg_delivery_captions": [
+        "Band-limited male voice speaking over a close handheld radio."
+      ]
+    },
+    {
+      "node_id": "BG_SPK_000",
+      "track": "background_speech",
+      "start_s": 31.6,
+      "end_s": 32.95,
+      "category": "speech",
+      "asg_speaker_id": "S9",
+      "acoustic_regime": "distant",
+      "motion": "stationary",
+      "caption": "Muffled indistinct crowd shouts outside on the wet street.",
+      "transcript": "",
+      "asg_event_id": "E15",
+      "source": "acoustic_scene_graph"
+    },
+    {
+      "start_s": 33.25,
+      "end_s": 33.75,
+      "description": "Dry throat-clearing cough",
+      "speaker_id": 8,
+      "speaker": "Speaker 8",
+      "node_id": "VB_004",
+      "track": "vocal_burst",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [],
+      "turn_idx": 7
+    },
+    {
+      "turn_idx": 7,
+      "speaker_id": 8,
+      "speaker": "Speaker 8",
+      "start_s": 33.9,
+      "end_s": 36.05,
+      "text": "Just in time, as usual.",
+      "segment_captions": [
+        "Mutter skeptically under her breath."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 33.9,
+          "end_s": 36.05,
+          "caption": "Mutter skeptically under her breath."
+        }
+      ],
+      "voice_caption": "Raspy older female contralto with a dry, sardonic inflection.",
+      "bursts": [
+        {
+          "start_s": 33.25,
+          "end_s": 33.75,
+          "description": "Dry throat-clearing cough",
+          "node_id": "VB_004"
+        }
+      ],
+      "node_id": "SPK_T007",
+      "track": "speech",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E16"
+      ],
+      "asg_match_iou": 0.672,
+      "asg_delivery_captions": [
+        "Dry raspy female voice muttering skeptically."
+      ]
+    },
+    {
+      "turn_idx": 8,
+      "speaker_id": 1,
+      "speaker": "Detective Lena",
+      "start_s": 38.8,
+      "end_s": 41.3,
+      "text": "Move to the stairwell, everyone.",
+      "segment_captions": [
+        "Close the exchange with firm resolve."
+      ],
+      "directed_captions": [
+        {
+          "start_s": 38.8,
+          "end_s": 41.3,
+          "caption": "Close the exchange with firm resolve."
+        }
+      ],
+      "voice_caption": "Composed adult female alto speaking in a crisp, measured cadence close to the mic.",
+      "bursts": [],
+      "node_id": "SPK_T008",
+      "track": "speech",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E17"
+      ],
+      "asg_match_iou": 0.862,
+      "asg_delivery_captions": [
+        "Firm female voice giving a final directive close to the microphone."
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "relation_id": "R000",
+      "source_id": "SFX_000",
+      "source_track": "sfx",
+      "source_speaker": null,
+      "source_span": [
+        0.0,
+        44.8
+      ],
+      "target_id": "SPK_T000",
+      "target_track": "speech",
+      "target_speaker": "Detective Lena",
+      "target_span": [
+        0.6,
+        4.05
+      ],
+      "relative_loudness": -2,
+      "relationship_caption": "Steady window rain stays softly in the background beneath Detective Lena.",
+      "raw_relationship_caption": "Steady window rain stays softly in the background beneath voice(S2).",
+      "raw_event_a": "E1",
+      "raw_event_b": "E2"
+    },
+    {
+      "relation_id": "R001",
+      "source_id": "MUS_000",
+      "source_track": "music",
+      "source_speaker": null,
+      "source_span": [
+        4.9,
+        18.0
+      ],
+      "target_id": "SPK_T001",
+      "target_track": "speech",
+      "target_speaker": "Marcus",
+      "target_span": [
+        5.5,
+        8.75
+      ],
+      "relative_loudness": -1,
+      "relationship_caption": "The non-diegetic cello pulse swells softly underneath Marcus's hushed warning.",
+      "raw_relationship_caption": "The non-diegetic cello pulse swells softly underneath S1's hushed warning.",
+      "raw_event_a": "E3",
+      "raw_event_b": "E4"
+    },
+    {
+      "relation_id": "R002",
+      "source_id": "SFX_001",
+      "source_track": "sfx",
+      "source_speaker": null,
+      "source_span": [
+        9.6,
+        10.35
+      ],
+      "target_id": "SPK_T002",
+      "target_track": "speech",
+      "target_speaker": "Speaker 3",
+      "target_span": [
+        10.3,
+        12.0
+      ],
+      "relative_loudness": 2,
+      "relationship_caption": "The loud slamming door directly startles Speaker 3 into calling out across the room.",
+      "raw_relationship_caption": "The loud slamming door directly startles S3 into calling out across the room.",
+      "raw_event_a": "E5",
+      "raw_event_b": "E6"
+    },
+    {
+      "relation_id": "R003",
+      "source_id": "SFX_002",
+      "source_track": "sfx",
+      "source_speaker": null,
+      "source_span": [
+        13.9,
+        14.65
+      ],
+      "target_id": "VB_002",
+      "target_track": "vocal_burst",
+      "target_speaker": "Speaker 4",
+      "target_span": [
+        14.55,
+        15.1
+      ],
+      "relative_loudness": 2,
+      "relationship_caption": "The close shattering glass immediately triggers the startled gasp.",
+      "raw_relationship_caption": "The close shattering glass immediately triggers the startled gasp.",
+      "raw_event_a": "E7",
+      "raw_event_b": "E8"
+    },
+    {
+      "relation_id": "R004",
+      "source_id": "SFX_002",
+      "source_track": "sfx",
+      "source_speaker": null,
+      "source_span": [
+        13.9,
+        14.65
+      ],
+      "target_id": "SPK_T003",
+      "target_track": "speech",
+      "target_speaker": "Speaker 4",
+      "target_span": [
+        15.2,
+        17.05
+      ],
+      "relative_loudness": 1,
+      "relationship_caption": "The shattering glass precedes and causes Speaker 4's panicked warning.",
+      "raw_relationship_caption": "The shattering glass precedes and causes S3's panicked warning.",
+      "raw_event_a": "E7",
+      "raw_event_b": "E9"
+    },
+    {
+      "relation_id": "R005",
+      "source_id": "SPK_T002",
+      "source_track": "speech",
+      "source_speaker": "Speaker 3",
+      "source_span": [
+        10.3,
+        12.0
+      ],
+      "target_id": "SPK_T003",
+      "target_track": "speech",
+      "target_speaker": "Speaker 4",
+      "target_span": [
+        15.2,
+        17.05
+      ],
+      "relative_loudness": 0,
+      "relationship_caption": "Speaker 3's nervous question is followed by Speaker 4's alarmed cry after the crash.",
+      "raw_relationship_caption": "S3's nervous question is followed by S3's alarmed cry after the crash.",
+      "raw_event_a": "E6",
+      "raw_event_b": "E9"
+    },
+    {
+      "relation_id": "R006",
+      "source_id": "SPK_T004",
+      "source_track": "speech",
+      "source_speaker": "Speaker 5",
+      "source_span": [
+        18.7,
+        21.45
+      ],
+      "target_id": "SFX_003",
+      "target_track": "sfx",
+      "target_speaker": null,
+      "target_span": [
+        21.5,
+        24.2
+      ],
+      "relative_loudness": 1,
+      "relationship_caption": "Following Speaker 5's distant command, hurried footsteps recede down the corridor.",
+      "raw_relationship_caption": "Following S4's distant command, hurried footsteps recede down the corridor.",
+      "raw_event_a": "E10",
+      "raw_event_b": "E11"
+    },
+    {
+      "relation_id": "R007",
+      "source_id": "SFX_004",
+      "source_track": "sfx",
+      "source_speaker": null,
+      "source_span": [
+        27.0,
+        38.5
+      ],
+      "target_id": "SPK_T006",
+      "target_track": "speech",
+      "target_speaker": "Speaker 7",
+      "target_span": [
+        28.4,
+        30.95
+      ],
+      "relative_loudness": -1,
+      "relationship_caption": "Approaching exterior sirens rise in the distance while Speaker 7 reports over the radio.",
+      "raw_relationship_caption": "Approaching exterior sirens rise in the distance while S6 reports over the radio.",
+      "raw_event_a": "E13",
+      "raw_event_b": "E14"
+    },
+    {
+      "relation_id": "R008",
+      "source_id": "SFX_004",
+      "source_track": "sfx",
+      "source_speaker": null,
+      "source_span": [
+        27.0,
+        38.5
+      ],
+      "target_id": "BG_SPK_000",
+      "target_track": "background_speech",
+      "target_speaker": null,
+      "target_span": [
+        31.6,
+        32.95
+      ],
+      "relative_loudness": 2,
+      "relationship_caption": "The approaching sirens overpower muffled crowd shouts outside on the street.",
+      "raw_relationship_caption": "The approaching sirens overpower muffled crowd shouts outside on the street.",
+      "raw_event_a": "E13",
+      "raw_event_b": "E15"
+    },
+    {
+      "relation_id": "R009",
+      "source_id": "SPK_T008",
+      "source_track": "speech",
+      "source_speaker": "Detective Lena",
+      "source_span": [
+        38.8,
+        41.3
+      ],
+      "target_id": "SFX_000",
+      "target_track": "sfx",
+      "target_speaker": null,
+      "target_span": [
+        0.0,
+        44.8
+      ],
+      "relative_loudness": 2,
+      "relationship_caption": "Detective Lena speaks clearly in the foreground over the continuing rain.",
+      "raw_relationship_caption": "voice(S2) speaks clearly in the foreground over the continuing rain.",
+      "raw_event_a": "E17",
+      "raw_event_b": "E1"
+    }
+  ],
+  "scene_summary": "Tense indoor nighttime investigation during a rainstorm as a door slams, glass shatters nearby, and distant sirens approach outside over a non-diegetic suspense cello score.",
+  "scene_graph_summary": {
+    "enabled": true,
+    "model": "laion/acoustic-scene-graph",
+    "mode": "hierarchical",
+    "n_raw_asg_events": 17,
+    "n_speech_reconciled_to_turns": 9,
+    "n_speech_reconciled_to_bursts": 0,
+    "n_sfx_deduped_to_bursts": 1,
+    "n_background_speech": 1,
+    "n_sfx": 5,
+    "n_music": 1,
+    "n_relations_raw": 10,
+    "n_relations_reconciled": 10,
+    "asg_speaker_mapping": {
+      "S2": "Detective Lena",
+      "S1": "Marcus",
+      "S4": "Speaker 5",
+      "S5": "Speaker 6",
+      "S6": "Speaker 7",
+      "S7": "Speaker 8"
+    }
+  },
+  "inline_speech_only": "Detective Lena <0.60–4.05>\n  [EMOTION/DELIVERY: Open the briefing calmly while rain taps outside.]\n  [VOCAL BURST: 4.20–4.75 | Controlled steady exhalation sigh]\n  Everyone stay inside until the perimeter clears.\n\nMarcus <5.50–8.75>\n  [EMOTION/DELIVERY: Whisper an urgent warning over the rising score.]\n  Lena, somebody just forced the north gate.\n\nSpeaker 3 <10.30–12.00>\n  [EMOTION/DELIVERY: Call out nervously across the hallway.]\n  [VOCAL BURST: 12.15–12.75 | Short nervous chuckle]\n  Did you hear that door?\n\nSpeaker 4 <15.20–17.05>\n  [EMOTION/DELIVERY: React in sudden shock right after glass shatters.]\n  [VOCAL BURST: 14.55–15.10 | Sharp startled gasp]\n  Watch out, the window!\n\nSpeaker 5 <18.70–21.45>\n  [EMOTION/DELIVERY: Shout an authoritative command from down the hall.]\n  Lock the archive room right now!\n\nSpeaker 6 <24.00–26.40>\n  [EMOTION/DELIVERY: Speak tearfully while trying to steady her breathing.]\n  [VOCAL BURST: 26.55–27.35 | Quiet trembling sob]\n  We can't leave him out there.\n\nSpeaker 7 <28.40–30.95>\n  [EMOTION/DELIVERY: Deliver a clipped tactical update.]\n  Unit four is two blocks away.\n\nSpeaker 8 <33.90–36.05>\n  [EMOTION/DELIVERY: Mutter skeptically under her breath.]\n  [VOCAL BURST: 33.25–33.75 | Dry throat-clearing cough]\n  Just in time, as usual.\n\nDetective Lena <38.80–41.30>\n  [EMOTION/DELIVERY: Close the exchange with firm resolve.]\n  Move to the stairwell, everyone."
+}

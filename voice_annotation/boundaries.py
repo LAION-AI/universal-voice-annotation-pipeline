@@ -8,7 +8,7 @@ Provides two validated End-to-End boundary strategies (ZERO oracle boundaries):
        - Merges consecutive same-PyA-label fragments (gap <= 1.0 s, span <= 16 s) and
          consolidates adjacent same-speaker over-splits using C4 cosine >= 0.42 (gap <= 1.2 s).
   2. `dora-split` (100% Pure Zero-PyAnnote Alternative — 71.7% Test GT-Turn / 58.3% DER):
-       - Splits DoRA-v2's 45 s chunk outputs at DoRA's OWN `[SEGMENT CAPTION]` boundaries
+       - Splits DoRA-v3 / v2's 45 s chunk outputs at DoRA's OWN `[SEGMENT CAPTION]` boundaries
          and word-timestamp pauses (>= 0.70 s).
        - Extracts strictly non-overlapping `sole_spans` (>= 0.55 s) and merges adjacent
          same-speaker phrases via unsupervised C4 cosine >= 0.36.
@@ -211,7 +211,7 @@ def build_pyannote_turns(
 
 
 def extract_dora_atomic_phrases(chunk: dict, pause_thr: float = 0.70, min_dur: float = 0.65) -> List[dict]:
-    """Split a DoRA-v2 chunk into clean single-speaker candidate phrases at `[SEGMENT CAPTION]`
+    """Split a DoRA-v3/v2 chunk into clean single-speaker candidate phrases at `[SEGMENT CAPTION]`
     markers and word-timestamp pauses (`>= pause_thr`), with zero external VAD."""
     pred = chunk.get("prediction", "")
     off = float(chunk.get("chunk_start_s", 0.0))
@@ -253,7 +253,7 @@ def build_dora_split_turns(
     min_sole_s: float = 0.55,
     cos_merge_thr: float = 0.36,
 ) -> Tuple[List[dict], Dict[str, np.ndarray], np.ndarray]:
-    """Pure zero-PyAnnote boundary refinement using DoRA-v2's own pauses & segment captions."""
+    """Pure zero-PyAnnote boundary refinement using DoRA-v3/v2's own pauses & segment captions."""
     raw_phrases: List[dict] = []
     for ch in chunks:
         raw_phrases.extend(extract_dora_atomic_phrases(ch, pause_thr=pause_thr, min_dur=min_dur))

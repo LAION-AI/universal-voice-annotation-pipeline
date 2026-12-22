@@ -1,6 +1,6 @@
-# High-Throughput Expressive ASR Serving: 30×–37× Faster `Nemotron-3.5 DoRA-128 v2` with vLLM 0.33 FP8 + MTP2 on 1× H100
+# High-Throughput Expressive ASR Serving: 30×–37× Faster `Nemotron-3.5 DoRA-128 v3 / v2` with vLLM 0.33 FP8 + MTP2 on 1× H100
 
-> **TL;DR:** By merging our 24 `DoRA-128 v2` attention matrices directly into NVIDIA's official ModelOpt FP8 checkpoint and serving via **vLLM 0.33.0 + `VLLM_PLUGINS=nemo_speechlm` + FlashInfer FP32 Mamba-SSU + Continuous Batching + MTP2**, throughput jumps from **`1.35×` real-time per H100** (BF16 Hugging Face Transformers on 2× H100) to **`40.1×` real-time** on a short 64-clip burst (**`~45–50×` real-time steady-state**) on a **single 1× H100 (64 GB)** — a **30×–37× GPU-hour reduction** with **`0.9888` ASR word-Jaccard parity**, **`100.0%` valid/monotonic outputs**, and **`0` errors**.
+> **TL;DR:** By merging the 24 `DoRA-128 v3` *(recommended default)* or `v2` attention matrices directly into NVIDIA's official ModelOpt FP8 checkpoint and serving via **vLLM 0.33.0 + `VLLM_PLUGINS=nemo_speechlm` + FlashInfer FP32 Mamba-SSU + Continuous Batching + MTP2**, throughput jumps from **`1.35×` real-time per H100** (BF16 Hugging Face Transformers on 2× H100) to **`40.1×` real-time** on a short 64-clip burst (**`~45–50×` real-time steady-state**) on a **single 1× H100 (64 GB)** — a **30×–37× GPU-hour reduction** with **`0.9888` ASR word-Jaccard parity**, **`100.0%` valid/monotonic outputs**, and **`0` errors**. *(Throughput & parity below were measured on `DoRA-128 v2`; `DoRA-128 v3` modifies the exact same 24 attention matrices and therefore executes the identical FP8 compute graph at identical speed.)*
 
 ---
 
@@ -29,8 +29,8 @@ flowchart LR
     E --> F["5. Node-Local NVMe Caches<br/>Prebuilt FlashInfer .so + AOT compile<br/>Startup: 7 min → ~80 s"]
 ```
 
-### Optimization 1 — Surgical 24-Matrix DoRA-128 v2 Merge into Official ModelOpt FP8
-Our [`laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2`](https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2) adapter (`r=128`, `alpha=256`, `use_dora=true`) modifies **only the 24 attention projection matrices** (`q_proj`, `k_proj`, `v_proj`, `o_proj` across the 6 attention layers `[5, 12, 19, 26, 33, 42]`) — **0.5% of the 34B model**.
+### Optimization 1 — Surgical 24-Matrix DoRA-128 v3 / v2 Merge into Official ModelOpt FP8
+Both [`laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3`](https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3) *(recommended default)* and [`laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2`](https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2) (`r=128`, `alpha=256`, `use_dora=true`) modify **only the 24 attention projection matrices** (`q_proj`, `k_proj`, `v_proj`, `o_proj` across the 6 attention layers `[5, 12, 19, 26, 33, 42]`) — **0.5% of the 34B model**.
 
 The remaining **99.5% of weights** (all 128-expert MoE blocks, all Mamba-2 layers, the entire FP8 FastConformer audio encoder, MTP draft heads, CTC timestamp head, and all calibrated ModelOpt activation & KV-cache scales) are **100% identical** to [`nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8).
 
@@ -85,20 +85,20 @@ uv pip install --python .venv/bin/python --no-deps -e .
 uv pip install --python .venv/bin/python --no-deps av==19.0.2 opencv-python-headless==5.0.0.93
 ```
 
-### Step 2: Merge `DoRA-128 v2 Ep1` into Official NVIDIA FP8 Checkpoint (~68 s on CPU!)
+### Step 2: Merge `DoRA-128 v3` (Default) into Official NVIDIA FP8 Checkpoint (~68 s on CPU!)
 
 ```bash
-# Download base BF16 (only needed for the 24 attention matrices), base FP8, and DoRA-128 v2 Ep1
+# Download base BF16 (only needed for the 24 attention matrices), base FP8, and DoRA-128 v3
 hf download nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B --local-dir ./models/nemotron_30b_bf16
 hf download nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8 --local-dir ./models/nemotron_30b_fp8_base
-hf download laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2 --local-dir ./models/dora_128_v2
+hf download laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3 --local-dir ./models/dora_128_v3
 
 # Surgically merge ONLY the 24 DoRA attention matrices into the FP8 checkpoint (symlinks untouched shards!)
 python scripts/merge_dora_into_fp8.py \
   --fp8-base-dir ./models/nemotron_30b_fp8_base \
   --bf16-base-st ./models/nemotron_30b_bf16/model.safetensors \
-  --adapter-dir ./models/dora_128_v2 \
-  --out-dir ./models/nemotron_30b_fp8_dora_ep1 \
+  --adapter-dir ./models/dora_128_v3 \
+  --out-dir ./models/nemotron_30b_fp8_dora_v3 \
   --mode fp8_requant
 ```
 
@@ -112,8 +112,8 @@ export VLLM_USE_V2_MODEL_RUNNER=0
 export VLLM_DISABLED_KERNELS=FlashInferFP8ScaledMMLinearKernel
 export FLASHINFER_WORKSPACE_BASE=/tmp/flashinfer_cache
 
-CUDA_VISIBLE_DEVICES=0 vllm serve ./models/nemotron_30b_fp8_dora_ep1 \
-  --served-model-name nemotron-3.5-dora-fp8 \
+CUDA_VISIBLE_DEVICES=0 vllm serve ./models/nemotron_30b_fp8_dora_v3 \
+  --served-model-name nemotron-3.5-dora-v3-fp8 \
   --trust-remote-code \
   --dtype bfloat16 \
   --kv-cache-dtype auto \
@@ -152,8 +152,10 @@ python scripts/nemotron_vllm_fp8_batch.py \
 ## 4. Related Links
 
 - **Main Pipeline Repository:** [`LAION-AI/universal-voice-annotation-pipeline`](https://github.com/LAION-AI/universal-voice-annotation-pipeline)
-- **Default v2 Full 60-Min Pipeline Guide:** [`docs/v2-pipeline-guide.md`](v2-pipeline-guide.md)
-- **DoRA-128 v2 Adapter Weights (Hugging Face):** [`laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2`](https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2)
+- **Default 5-Stage Pipeline Guide:** [`docs/v2-pipeline-guide.md`](v2-pipeline-guide.md)
+- **DoRA-128 v3 Adapter Weights (Default, Hugging Face):** [`laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3`](https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v3)
+- **DoRA-128 v2 Adapter Weights (Optional, Hugging Face):** [`laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2`](https://huggingface.co/laion/Nemotron-3.5-Transcribe-Expressive-DoRA-128-v2)
+- **Stage 5 Acoustic Scene Graph Weights:** [`laion/acoustic-scene-graph`](https://huggingface.co/laion/acoustic-scene-graph)
 - **Official Base FP8 Weights:** [`nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8)
 - **Merge Script:** [`scripts/merge_dora_into_fp8.py`](../scripts/merge_dora_into_fp8.py)
 - **Async Continuous-Batching Client:** [`scripts/nemotron_vllm_fp8_batch.py`](../scripts/nemotron_vllm_fp8_batch.py)
