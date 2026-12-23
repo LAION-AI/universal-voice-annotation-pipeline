@@ -217,6 +217,151 @@ def build_asg_speech_turns(speech_annotation: Dict[str, Any]) -> List[Dict[str, 
     return turns_out
 
 
+def _patch_moss_audio_config_compat() -> bool:
+    """Compatibility shim if `laion/acoustic-scene-graph`'s `configuration_moss_audio.py` omits `MossAudioEncoderConfig`."""
+    import sys
+    from dataclasses import dataclass, field
+
+    patched = False
+    for mname, mod in list(sys.modules.items()):
+        if not mname.endswith(".configuration_moss_audio") or mod is None:
+            continue
+        if hasattr(mod, "MossAudioEncoderConfig"):
+            continue
+
+        @dataclass
+        class MossAudioEncoderConfig:
+            d_model: int = 1280
+            output_dim: int = 1280
+            num_mel_bins: int = 128
+            encoder_layers: int = 32
+            encoder_attention_heads: int = 20
+            encoder_ffn_dim: int = 5120
+            downsample_rate: int = 8
+            downsample_hidden_size: int = 480
+            encoder_attention_window_size: int = 100
+            max_source_positions: int = 1500
+            dropout: float = 0.1
+            attention_dropout: float = 0.1
+            activation_dropout: float = 0.0
+            activation_function: str = "gelu"
+            layer_norm_eps: float = 1e-5
+            _attn_implementation: str = "eager"
+            pretrained_path: str = ""
+            n_window: int = 200
+            conv_chunksize: int = 64
+            deepstack_encoder_layer_indexes: List[int] = field(default_factory=lambda: [8, 16, 24])
+
+            @classmethod
+            def from_dict(cls, config_dict: Optional[Dict[str, Any]]):
+                if config_dict is None:
+                    return cls()
+                allowed = set(cls.__dataclass_fields__.keys())
+                return cls(**{k: v for k, v in config_dict.items() if k in allowed})
+
+            def to_dict(self) -> Dict[str, Any]:
+                out = {k: getattr(self, k) for k in self.__dataclass_fields__}
+                out["deepstack_encoder_layer_indexes"] = list(self.deepstack_encoder_layer_indexes or [])
+                return out
+
+        setattr(mod, "MossAudioEncoderConfig", MossAudioEncoderConfig)
+        cfg_cls = getattr(mod, "MossAudioConfig", None)
+        if cfg_cls is not None and not getattr(cfg_cls, "_uva_patched", False):
+            orig_init = cfg_cls.__init__
+            orig_to_dict = cfg_cls.to_dict
+
+            def _wrapped_init(self, audio_config=None, *a, **kw):
+                if isinstance(audio_config, dict):
+                    audio_config = MossAudioEncoderConfig.from_dict(audio_config)
+                elif audio_config is None:
+                    audio_config = MossAudioEncoderConfig()
+                orig_init(self, audio_config=audio_config, *a, **kw)
+
+            def _wrapped_to_dict(self):
+                out = orig_to_dict(self)
+                if hasattr(self.audio_config, "to_dict"):
+                    out["audio_config"] = self.audio_config.to_dict()
+                if hasattr(self.language_config, "to_dict"):
+                    out["language_config"] = self.language_config.to_dict()
+                return out
+
+            cfg_cls.__init__ = _wrapped_init
+            cfg_cls.to_dict = _wrapped_to_dict
+            cfg_cls._uva_patched = True
+        patched = True
+    return patched
+
+
+def _patch_asg_model_tf5_compat(model: Any) -> None:
+    """Handle `transformers >= 5.0` compatibility for `laion/acoustic-scene-graph` (`MossAudioModel`):
+      1. Recompute non-persistent `SinusoidsPositionEmbedding.inv_timescales` (meta-device loading in
+         `transformers >= 5.0` leaves `persistent=False` custom buffers uninitialized, causing random NaNs).
+      2. `WhisperEncoderLayer.forward` returns a Tensor instead of a 1-tuple.
+      3. `GenerationMixin._sample` signals decode steps via `past_key_values.get_seq_length() > 0`
+         with `cache_position=None`, whereas `MossAudioModel.prepare_inputs_for_generation` only checks
+         `cache_position is not None and cache_position[0] > 0`.
+    """
+    import math
+    import torch
+
+    enc = getattr(model, "audio_encoder", None)
+    ep = getattr(enc, "embed_positions", None) if enc is not None else None
+    if ep is not None and hasattr(ep, "inv_timescales"):
+        half_dim = int(ep.inv_timescales.numel())
+        if half_dim > 1:
+            log_inc = math.log(10000.0) / (half_dim - 1)
+            inv_ts = torch.exp(
+                -log_inc * torch.arange(half_dim, device=ep.inv_timescales.device, dtype=torch.float32)
+            ).to(dtype=ep.inv_timescales.dtype)
+            ep.inv_timescales.copy_(inv_ts)
+
+    layers = getattr(enc, "layers", None) if enc is not None else None
+    if layers:
+        for layer in layers:
+            if getattr(layer, "_uva_tf5_wrapped", False):
+                continue
+            orig_fwd = layer.forward
+
+            def _make_fwd(fn):
+                def _fwd(*args, **kwargs):
+                    out = fn(*args, **kwargs)
+                    return out if isinstance(out, tuple) else (out,)
+
+                return _fwd
+
+            layer.forward = _make_fwd(orig_fwd)
+            layer._uva_tf5_wrapped = True
+
+    if hasattr(model, "prepare_inputs_for_generation") and not getattr(model, "_uva_tf5_prep_wrapped", False):
+        orig_prep = model.prepare_inputs_for_generation
+
+        def _prep(input_ids, past_key_values=None, attention_mask=None, inputs_embeds=None, cache_position=None, **kwargs):
+            past_len = 0
+            if past_key_values is not None and hasattr(past_key_values, "get_seq_length"):
+                try:
+                    past_len = int(past_key_values.get_seq_length())
+                except Exception:
+                    past_len = 0
+            if cache_position is None and past_len > 0:
+                cache_position = torch.arange(
+                    past_len,
+                    past_len + 1,
+                    device=input_ids.device,
+                    dtype=torch.long,
+                )
+            return orig_prep(
+                input_ids,
+                past_key_values=past_key_values,
+                attention_mask=attention_mask,
+                inputs_embeds=inputs_embeds,
+                cache_position=cache_position,
+                **kwargs,
+            )
+
+        model.prepare_inputs_for_generation = _prep
+        model._uva_tf5_prep_wrapped = True
+
+
 def run_acoustic_scene_graph(
     audio_path: Path,
     *,
@@ -265,14 +410,33 @@ def run_acoustic_scene_graph(
         eff_dev = device if use_cuda else "cpu"
         dtype = torch.bfloat16 if use_cuda else torch.float32
         model_kwargs: Dict[str, Any] = {"attn_implementation": "sdpa"} if use_cuda else {}
-        pipe = hf_pipeline(
-            task="timestamped-audio-captioning",
-            model=model_id,
-            trust_remote_code=True,
-            dtype=dtype,
-            device=eff_dev,
-            model_kwargs=model_kwargs,
-        )
+        from transformers import AutoProcessor
+
+        proc = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
+        try:
+            pipe = hf_pipeline(
+                task="timestamped-audio-captioning",
+                model=model_id,
+                processor=proc,
+                trust_remote_code=True,
+                dtype=dtype,
+                device=eff_dev,
+                model_kwargs=dict(model_kwargs),
+            )
+        except ImportError as exc:
+            if "MossAudioEncoderConfig" not in str(exc) or not _patch_moss_audio_config_compat():
+                raise
+            pipe = hf_pipeline(
+                task="timestamped-audio-captioning",
+                model=model_id,
+                processor=proc,
+                trust_remote_code=True,
+                dtype=dtype,
+                device=eff_dev,
+                model_kwargs=dict(model_kwargs),
+            )
+        if getattr(pipe, "model", None) is not None:
+            _patch_asg_model_tf5_compat(pipe.model)
 
     try:
         res = pipe(
