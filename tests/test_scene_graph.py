@@ -255,6 +255,80 @@ class SceneGraphAndDoRAV3Tests(unittest.TestCase):
         self.assertFalse(v3_cfg["fan_in_fan_out"])
         self.assertEqual(v3_cfg["lora_alpha"] / v3_cfg["r"], 2.0)
 
+    def test_temporal_consistency_filter_raw_eid_cleanup_s0_and_idempotency(self):
+        # 1. Unattributed turns (speaker_id=0) export as "S0", never falsely as "S1"
+        asg_turns = build_asg_speech_turns(
+            {"turns": [{"turn_idx": 0, "speaker_id": 0, "start_s": 1.0, "end_s": 2.0, "text": "Mm."}]}
+        )
+        self.assertEqual(asg_turns[0]["speaker"], "S0")
+
+        # 2. Impossible overlap relation (gap > 1.0s) is filtered; valid sequential relation kept & cleaned
+        chunks = [
+            {
+                "chunk_idx": 0,
+                "chunk_start_s": 0.0,
+                "chunk_end_s": 12.0,
+                "audio_s": 12.0,
+                "prediction": (
+                    "Speaker 1 <0.50–3.50>\n"
+                    "[SEGMENT CAPTION: Calm.] Hello<0.50–1.50> there.<1.60–3.50>\n"
+                    "[VOCAL BURST: 7.00–8.00 | Soft chuckle]"
+                ),
+            }
+        ]
+        refined = [{"start_s": 0.5, "end_s": 3.5, "sole_spans": [(0.5, 3.5)]}]
+        asg = {
+            "mode": "scene_graph",
+            "events": [
+                {"event_id": "E1", "start_time": 0.5, "end_time": 3.5, "category": "speech", "speaker_id": "S1", "acoustic_regime": "close", "motion": "stationary", "caption": "Calm voice."},
+                {"event_id": "E2", "start_time": 7.0, "end_time": 8.0, "category": "sfx", "acoustic_regime": "close", "motion": "stationary", "caption": "Soft chuckle."},
+                {"event_id": "E3", "start_time": 4.0, "end_time": 6.0, "category": "sfx", "acoustic_regime": "room", "motion": "stationary", "caption": "Door closes."},
+            ],
+            "relations": [
+                {"event_a": "E1", "event_b": "E2", "relative_loudness": 2, "relationship_caption": "The speech in E1 briefly overlaps with the chuckle in E2."},
+                {"event_a": "E1", "event_b": "E3", "relative_loudness": 1, "relationship_caption": "The calm speech in E1 is followed shortly by the door sound of E3."},
+            ],
+        }
+        res = assemble_v2_annotation(chunks, refined, np.array([1]), scene_graph=asg, duration_s=12.0)
+        self.assertEqual(res["scene_graph_summary"]["n_relations_filtered_temporal_mismatch"], 1)
+        self.assertEqual(len(res["relations"]), 1)
+        rel0 = res["relations"][0]
+        self.assertEqual(rel0["temporal_relation"], "sequential")
+        self.assertAlmostEqual(rel0["gap_s"], 0.5, places=2)
+        self.assertNotIn("E1", rel0["relationship_caption"])
+        self.assertNotIn("E3", rel0["relationship_caption"])
+        self.assertEqual(res["events"][0]["node_id"], "VB_000")
+        res2 = reconcile_scene_graph_with_speech(res, asg)
+        self.assertEqual(res2["inline"], res["inline"])
+        self.assertEqual(res2["inline_speech_only"], res["inline_speech_only"])
+
+    def test_digital_silence_short_circuit_and_zero_speech_reconciliation(self):
+        import tempfile
+        import soundfile as sf
+        from voice_annotation.scene_graph import run_acoustic_scene_graph
+
+        with tempfile.TemporaryDirectory() as td:
+            sil_p = Path(td) / "silence.wav"
+            sf.write(str(sil_p), np.zeros(16000 * 3, dtype=np.float32), 16000)
+            asg = run_acoustic_scene_graph(sil_p, mode="scene_graph", device="cpu")
+            self.assertEqual(asg["events"], [])
+            self.assertEqual(asg["relations"], [])
+            self.assertEqual(asg["raw_outputs"], ["NONE"])
+
+        empty_speech = assemble_v2_annotation([], [], np.zeros(0, dtype=int), scene_graph=None, duration_s=10.0)
+        music_asg = {
+            "mode": "scene_graph",
+            "events": [
+                {"event_id": "E1", "start_time": 0.0, "end_time": 10.0, "category": "music", "acoustic_regime": "non_diegetic", "motion": "n/a", "caption": "Upbeat pop track."}
+            ],
+            "relations": [],
+        }
+        unified = reconcile_scene_graph_with_speech(empty_speech, music_asg)
+        self.assertEqual(unified["n_speakers"], 0)
+        self.assertEqual(unified["n_turns"], 0)
+        self.assertEqual(len(unified["tracks"]["music"]), 1)
+        self.assertIn("[MUS_000] MUSIC", unified["inline"])
+
 
 if __name__ == "__main__":
     unittest.main()

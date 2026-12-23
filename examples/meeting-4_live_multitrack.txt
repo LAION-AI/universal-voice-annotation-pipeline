@@ -1,0 +1,65 @@
+=== SCENE SUMMARY ===
+28.0s acoustic scene featuring speech and sound effects across close regimes (A feminine-sounding adult voice speaks softly and politely, A feminine-sounding adult voice speaks softly and politely).
+
+=== SPEAKERS ===
+- Guest-B (2 turns | 4.2s | regime=close): A feminine-coded, young-adult speaker delivers a brief, polite conversational exchange in General American English. The timbre is clean, bright, and forward with prominent oral and mask resonance, supported by a healthy periodic tone and minimal roughness. The delivery is brisk yet clear, moving smoothly through two short phrases with a friendly, cooperative stance and a mild upward inflection of gratitude. The recording is studio-clean with virtually no background noise or audible non-verbal vocal bursts.
+- Speaker 2 (1 turn | 1.2s | regime=close): A masculine-coded young adult speaker delivers a very quiet, fragmented, and weary utterance in English with a General American accent. The voice is characterized by low pitch, prominent chest and throat resonance, and a breathy, half-whispered quality with noticeable vocal fry. The delivery is slow, hesitant, and low in arousal, conveying fatigue, mild confusion, and quiet contemplation. The recording is close-mic'd with minimal background noise, capturing natural breathing and subtle mouth sounds that blend seamlessly into the sparse speech.
+- Speaker 3 (2 turns | 6.8s | regime=close): A young adult feminine-coded speaker delivers a casual, lighthearted request in British English with a conversational, playful tone. The voice is clear, bright, and resonant with predominantly oral and forward mask placement, maintaining a warm and approachable timbre. The delivery is brisk yet natural, featuring a slight self-deprecating chuckle after explaining her height, which seamlessly integrates into the ongoing speech. The recording is clean and well-balanced with minimal background noise.
+- Speaker 4 (2 turns | 7.7s | regime=close): A casual, multi-speaker conversational exchange between two young-adult-sounding speakers with British English accents. The primary speaker presents a masculine-coded, baritone register with balanced warmth and natural oral-chest resonance, speaking in an easygoing, collaborative tone. The second speaker, presenting a feminine-coded, higher-pitched voice, interjects with a brief, amused chuckle and a cheerful, cooperative response. The pacing is natural and conversational, with clear articulation, moderate dynamic range, and low cognitive friction. The recording is clean with minimal room ambience, conveying high spontaneous genuineness and seamless vocal burst integration.
+
+=== MULTI-TRACK TIMELINE ===
+
+[SPK_T000] Guest-B <0.08–1.24> | regime=close (stationary)
+  Okay, thank you,
+
+[SPK_T001] Speaker 2 <1.12–2.32> | regime=close (stationary)
+  [EMOTION/DELIVERY: Mutter quietly in a tired, low-energy baritonal register.]
+  Thank you.
+
+[SFX_000] SFX <2.45–3.55> | regime=close (stationary): Fabric rustles softly alongside light movement.
+
+[VB_000] VOCAL BURST (Speaker 2) <3.48–4.06>: Low pitched, breathy vocalized groan of mild exasperation.
+
+[SPK_T002] Unattributed <3.92–4.99> | regime=close (stationary)
+  [EMOTION/DELIVERY: Mutter quietly in a tired, low-energy baritonal register.]
+  Yeah, I've Okay,
+
+[SPK_T003] Speaker 3 <6.19–11.74> | regime=close (stationary)
+  [EMOTION/DELIVERY: Speak with a polite, slightly self-deprecating British lilt and a soft giggle. | Speak in a relaxed, casual tone with a slight self-deprecating chuckle.]
+  [VOCAL BURST VB_001 8.58–9.86 | Soft breathy giggle bubbling up during playful teasing speech.]
+  sorry, Please, please it's leave me a space got at the bottom. I'm one, little and oh I want right, to yeah, be standing on a chair.
+
+[SPK_T004] Speaker 4 <11.74–16.72> | regime=close (stationary)
+  [EMOTION/DELIVERY: Speak in a relaxed, casual bar voice with a warm smile.]
+  [VOCAL BURST VB_002 14.30–15.66 | Soft, breathy giggle bubbling up in response to playful teasing.]
+  well, since you guys have chosen your ones, on. I wanted to do. I wanted to You maybe do didn't something pick
+
+[SPK_T005] Unattributed <16.72–17.51> | regime=close (stationary)
+  [EMOTION/DELIVERY: Speak in a relaxed, casual bar voice with a warm smile.]
+  a a bit random.
+
+[SFX_001] SFX <18.80–20.60> | regime=close (stationary): Quiet shuffling and a soft breath occur.
+
+[SPK_T006] Speaker 4 <21.44–24.13> | regime=close (stationary)
+  [EMOTION/DELIVERY: Admit self-deprecatingly with a wry, resigned cadence.]
+  [VOCAL BURST VB_003 23.54–24.12 | Brief, quiet chuckle blending smoothly into playful teasing speech.]
+  And also my drawing dominant. skill isn't that great. So yeah.
+
+[SPK_T007] Guest-B <23.85–26.86> | regime=close (stationary)
+  [EMOTION/DELIVERY: Deliver with dry, deadpan sarcasm and a trailing hesitation.]
+  [VOCAL BURST VB_004 25.02–25.22 | Brief, low-pitched affirmative grunt acknowledging partner's comment.]
+  well, as you can see, the quality of the work today is um.
+
+[SPK_T008] Speaker 3 <26.80–28.00> | regime=close (stationary)
+  I think it's outstandingly good.
+
+[SFX_002] SFX <27.10–27.80> | regime=close (stationary): A person chuckles softly.
+
+=== ACOUSTIC & SEMANTIC RELATIONSHIPS ===
+SFX_000 (sfx) -> SPK_T002 (Unattributed) [loudness=-1]: Soft fabric rustling precedes the slightly louder, low-pitched male murmur.
+SPK_T004 (Speaker 4) -> VB_002 (Speaker 4) [loudness=+2]: Conversational male speech overlaps with and dominates a light chuckle.
+SPK_T004 (Speaker 4) -> SPK_T005 (Unattributed) [loudness=+2]: Conversational male speech is followed by a much quieter, trailing remark.
+SPK_T005 (Unattributed) -> SFX_001 (sfx) [loudness=+1]: Quiet background speech is followed by even softer shuffling and a breath.
+SFX_001 (sfx) -> SPK_T006 (Speaker 4) [loudness=-2]: Quiet shuffling and a soft breath precede the much louder conversational speech.
+SPK_T006 (Speaker 4) -> SPK_T007 (Guest-B) [loudness=0]: Conversational male speech overlaps at a similar level with the start of the female response.
+SPK_T007 (Guest-B) -> SPK_T008 (Speaker 3) [loudness=-1]: Dry, conversational female speech is immediately answered by a louder, enthusiastic female voice.

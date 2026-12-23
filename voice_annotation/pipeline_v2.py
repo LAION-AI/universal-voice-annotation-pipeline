@@ -79,19 +79,25 @@ DORA_PROMPT = (
     "for all times. Transcribe the last recording only."
 )
 
-TURN_HDR_RE = re.compile(r"^Speaker\s+(\d+)\s*<(\d+(?:\.\d+)?)[\u2013\-](\d+(?:\.\d+)?)>", re.M)
+TURN_HDR_RE = re.compile(r"^Speaker\s+(\d+)(?:\s*\([^)]*\))?\s*<(\d+(?:\.\d+)?)[\u2013\-](\d+(?:\.\d+)?)>", re.M)
 FULL_CAP_RE = re.compile(r"\[FULL CAPTION:\s*([^\]]+)\]")
 SEG_CAP_RE = re.compile(r"\[SEGMENT CAPTION:\s*([^\]]+)\]")
 WORD_TS_RE = re.compile(r"([^\s<>]+)<(\d+(?:\.\d+)?)[\u2013\-](\d+(?:\.\d+)?)>")
 
 
 def load_audio_16k(path: Path) -> np.ndarray:
-    """Decode any audio file supported by soundfile to 16 kHz mono float32."""
-    w, sr = sf.read(str(path), dtype="float32", always_2d=True)
-    w = w.mean(axis=1)
+    """Decode any audio file supported by soundfile or torchaudio to 16 kHz mono float32."""
+    try:
+        w, sr = sf.read(str(path), dtype="float32", always_2d=True)
+        w = w.mean(axis=1)
+    except RuntimeError:
+        import torchaudio
+
+        t, sr = torchaudio.load(str(path))
+        w = t.float().mean(dim=0).numpy()
     if sr != SR:
-        d = gcd(sr, SR)
-        w = resample_poly(w, SR // d, sr // d)
+        d = gcd(int(sr), SR)
+        w = resample_poly(w, SR // d, int(sr) // d)
     return np.ascontiguousarray(w, dtype=np.float32)
 
 
@@ -119,14 +125,19 @@ def run_dora_chunks(
 
     proc = AutoProcessor.from_pretrained(base_model, trust_remote_code=True)
     load_kw: Dict[str, Any] = {
-        "torch_dtype": torch.bfloat16,
+        "dtype": torch.bfloat16,
         "device_map": "auto",
         "trust_remote_code": True,
     }
     try:
         base = _AutoBaseModel.from_pretrained(base_model, use_kernels=False, **load_kw)
     except TypeError:
-        base = _AutoBaseModel.from_pretrained(base_model, **load_kw)
+        load_kw.pop("dtype", None)
+        load_kw["torch_dtype"] = torch.bfloat16
+        try:
+            base = _AutoBaseModel.from_pretrained(base_model, use_kernels=False, **load_kw)
+        except TypeError:
+            base = _AutoBaseModel.from_pretrained(base_model, **load_kw)
     try:
         base.model.language_model.set_experts_implementation("grouped_mm")
     except Exception:
@@ -171,9 +182,11 @@ def run_dora_chunks(
                 aud = feat.to(device=emb.device, dtype=emb.dtype)
                 msk = base.model.get_placeholder_mask(ids, emb, aud)
                 inputs_embeds = emb.masked_scatter(msk, aud)
+                attn_mask = torch.ones(inputs_embeds.shape[:2], dtype=torch.long, device=embed_dev)
 
                 gen = model.generate(
                     inputs_embeds=inputs_embeds,
+                    attention_mask=attn_mask,
                     max_new_tokens=max_new_tokens,
                     do_sample=(temperature > 0.0),
                     temperature=max(temperature, 1e-5),
@@ -209,7 +222,8 @@ def parse_dora_chunk_details(chunk: dict, prediction_override: Optional[str] = N
     """Extract global-timeline words, segment captions, full captions & vocal bursts from a DoRA chunk."""
     pred = prediction_override if prediction_override is not None else chunk.get("prediction", "")
     off = float(chunk.get("chunk_start_s", 0.0))
-    cdur = float(chunk.get("audio_s", 45.0))
+    end_hint = float(chunk.get("chunk_end_s", 0.0))
+    cdur = float(chunk.get("audio_s") or (max(0.0, end_hint - off) if end_hint > off else 45.0))
 
     words: List[dict] = []
     seg_captions: List[dict] = []
@@ -246,7 +260,15 @@ def parse_dora_chunk_details(chunk: dict, prediction_override: Optional[str] = N
 
         # Split by [SEGMENT CAPTION: ...] to attach each segment caption to its exact word span
         seg_matches = list(SEG_CAP_RE.finditer(body))
+        block_words: List[dict] = []
         if seg_matches:
+            # Preserve any words emitted BEFORE the first [SEGMENT CAPTION: ...]
+            for wm in WORD_TS_RE.finditer(body[: seg_matches[0].start()]):
+                ws = max(0.0, min(cdur, float(wm.group(2))))
+                we = max(ws, min(cdur, float(wm.group(3))))
+                w_obj = {"word": wm.group(1), "start_s": round(off + ws, 3), "end_s": round(off + we, 3)}
+                words.append(w_obj)
+                block_words.append(w_obj)
             for si, sm in enumerate(seg_matches):
                 seg_text = sm.group(1).strip()
                 span_start = sm.end()
@@ -259,19 +281,26 @@ def parse_dora_chunk_details(chunk: dict, prediction_override: Optional[str] = N
                     w_obj = {"word": wm.group(1), "start_s": round(off + ws, 3), "end_s": round(off + we, 3)}
                     words.append(w_obj)
                     seg_words.append(w_obj)
+                    block_words.append(w_obj)
                 if seg_words:
                     seg_captions.append(
                         {
                             "start_s": seg_words[0]["start_s"],
                             "end_s": seg_words[-1]["end_s"],
                             "caption": seg_text,
+                            "_words": seg_words,
                         }
                     )
         else:
             for wm in WORD_TS_RE.finditer(body):
                 ws = max(0.0, min(cdur, float(wm.group(2))))
                 we = max(ws, min(cdur, float(wm.group(3))))
-                words.append({"word": wm.group(1), "start_s": round(off + ws, 3), "end_s": round(off + we, 3)})
+                w_obj = {"word": wm.group(1), "start_s": round(off + ws, 3), "end_s": round(off + we, 3)}
+                words.append(w_obj)
+                block_words.append(w_obj)
+
+        for fc in full_captions[len(full_captions) - len(list(FULL_CAP_RE.finditer(body))) :]:
+            fc["_words"] = block_words
 
     words.sort(key=lambda x: (x["start_s"], x["end_s"]))
     seg_captions.sort(key=lambda x: (x["start_s"], x["end_s"]))
@@ -345,33 +374,46 @@ def assemble_v2_annotation(
         w["speaker_id"] = gid
         w["speaker"] = spk_label(gid)
 
+    # Infer each segment/full caption's speaker ownership from its own words so overlapping
+    # turns of different speakers NEVER bleed directed emotion captions across speakers.
+    for cap_list in (all_seg_caps, all_full_caps):
+        for cap_obj in cap_list:
+            cwords = cap_obj.pop("_words", None) or []
+            s_votes = Counter(int(cw.get("speaker_id") or 0) for cw in cwords if int(cw.get("speaker_id") or 0) > 0)
+            cap_obj["speaker_id"] = s_votes.most_common(1)[0][0] if s_votes else 0
+
     for b in all_bursts:
         gid, _ = _assign_interval_to_speaker(b["start_s"], b["end_s"], refined_turns, global_ids)
         b["speaker_id"] = gid
         b["speaker"] = spk_label(gid)
 
-    # Group consecutive words belonging to the same global speaker into clean readable turns
-    merged_turns: List[dict] = []
+    # Group consecutive words PER global speaker into clean readable turns so overlapping
+    # speakers produce coherent parallel turns instead of shredded 1-word micro-turns.
+    per_spk_turns: Dict[int, List[dict]] = {}
     for w in all_words:
+        sid = int(w["speaker_id"])
+        bucket = per_spk_turns.setdefault(sid, [])
         if (
-            merged_turns
-            and merged_turns[-1]["speaker_id"] == w["speaker_id"]
-            and (w["start_s"] - merged_turns[-1]["end_s"]) <= 2.5
-            and (w["end_s"] - merged_turns[-1]["start_s"]) <= 35.0
+            bucket
+            and (w["start_s"] - bucket[-1]["end_s"]) <= 2.5
+            and (w["end_s"] - bucket[-1]["start_s"]) <= 35.0
         ):
-            merged_turns[-1]["end_s"] = max(merged_turns[-1]["end_s"], w["end_s"])
-            merged_turns[-1]["words"].append(w)
+            bucket[-1]["end_s"] = max(bucket[-1]["end_s"], w["end_s"])
+            bucket[-1]["words"].append(w)
         else:
-            merged_turns.append(
+            bucket.append(
                 {
-                    "turn_idx": len(merged_turns),
-                    "speaker_id": w["speaker_id"],
+                    "speaker_id": sid,
                     "speaker": w["speaker"],
                     "start_s": w["start_s"],
                     "end_s": w["end_s"],
                     "words": [w],
                 }
             )
+    merged_turns: List[dict] = [t for bucket in per_spk_turns.values() for t in bucket]
+    merged_turns.sort(key=lambda x: (x["start_s"], x["end_s"], x["speaker_id"]))
+    for ti, mt in enumerate(merged_turns):
+        mt["turn_idx"] = ti
 
     # Attach overlapping segment captions, voice captions & EARS-verified bursts to each merged turn
     # Assign each burst cleanly to its single best matching turn (within ±0.6s margin, matching speaker)
@@ -396,16 +438,39 @@ def assemble_v2_annotation(
     inline_lines: List[str] = []
     for mt in merged_turns:
         s0, e0 = mt["start_s"], mt["end_s"]
+        mt_gid = int(mt["speaker_id"])
         mt["text"] = " ".join(w["word"] for w in mt["words"])
-        # Best overlapping segment / directed captions (both plain strings and timed spans)
-        sc_objs = [c for c in all_seg_caps if min(e0, c["end_s"]) - max(s0, c["start_s"]) > 0.15]
+        # Best overlapping segment / directed captions (speaker-guarded so overlapping speakers never bleed)
+        sc_objs = [
+            c
+            for c in all_seg_caps
+            if min(e0, c["end_s"]) - max(s0, c["start_s"]) > 0.15
+            and (mt_gid == 0 or c.get("speaker_id", 0) in (0, mt_gid))
+        ]
+        if not sc_objs:
+            # Fallback only when a turn is fully contained inside a single caption with zero speaker-matched hits
+            sc_objs = [
+                c
+                for c in all_seg_caps
+                if min(e0, c["end_s"]) - max(s0, c["start_s"]) >= max(0.25, 0.5 * max(0.1, e0 - s0))
+            ]
         mt["segment_captions"] = list(dict.fromkeys(c["caption"] for c in sc_objs))
         mt["directed_captions"] = [
             {"start_s": c["start_s"], "end_s": c["end_s"], "caption": c["caption"]}
             for c in sc_objs
         ]
-        # Rank overlapping [FULL CAPTION] voice/paragraph profiles by overlap duration
-        fc_ranked = sorted(
+        # Rank overlapping [FULL CAPTION] voice/paragraph profiles by overlap duration (preferring same speaker)
+        fc_same = sorted(
+            (
+                (min(e0, c["end_s"]) - max(s0, c["start_s"]), c["caption"])
+                for c in all_full_caps
+                if min(e0, c["end_s"]) - max(s0, c["start_s"]) > 0.25
+                and (mt_gid == 0 or c.get("speaker_id", 0) in (0, mt_gid))
+            ),
+            key=lambda x: x[0],
+            reverse=True,
+        )
+        fc_ranked = fc_same or sorted(
             (
                 (min(e0, c["end_s"]) - max(s0, c["start_s"]), c["caption"])
                 for c in all_full_caps
@@ -615,22 +680,28 @@ def run_v2_cli(argv: Optional[List[str]] = None) -> None:
     else:
         refined_turns, embs, crop_durs = build_dora_split_turns(chunks, wav16, embedder)
 
-    starts = np.asarray([t["start_s"] for t in refined_turns], dtype=np.float32)
-    ends = np.asarray([t["end_s"] for t in refined_turns], dtype=np.float32)
-    n_scale = max(1.0, len(refined_turns) / 170.0)
-    global_ids = cluster_speakers_loobic_consensus(
-        embs, starts, ends, crop_durs=crop_durs, pen_k=0.05 * n_scale, tau_rep=0.55, gamma_rep=4.0
-    )
-
-    # Optional Roster Enrollment Matching
     speaker_map = None
-    if a.roster is not None:
-        roster_cfg = json.loads(a.roster.read_text(encoding="utf-8"))
-        roster_embs = {}
-        for alias, ref_p in roster_cfg.items():
-            rw = load_audio_16k(Path(ref_p))
-            roster_embs[alias] = embedder.embed_crop(rw) if hasattr(embedder, "embed_crop") else {"r34": embedder.embed(rw)}
-        speaker_map = match_clusters_to_roster(embs, global_ids, crop_durs, roster_embs)
+    if len(refined_turns) == 0:
+        global_ids = np.zeros(0, dtype=int)
+    else:
+        starts = np.asarray([t["start_s"] for t in refined_turns], dtype=np.float32)
+        ends = np.asarray([t["end_s"] for t in refined_turns], dtype=np.float32)
+        n_scale = max(1.0, len(refined_turns) / 170.0)
+        global_ids = cluster_speakers_loobic_consensus(
+            embs, starts, ends, crop_durs=crop_durs, pen_k=0.05 * n_scale, tau_rep=0.55, gamma_rep=4.0
+        )
+
+        # Optional Roster Enrollment Matching
+        if a.roster is not None:
+            roster_cfg = json.loads(a.roster.read_text(encoding="utf-8"))
+            roster_embs = {}
+            for alias, ref_p in roster_cfg.items():
+                rp = Path(ref_p)
+                if not rp.is_file() and (a.roster.parent / rp).is_file():
+                    rp = a.roster.parent / rp
+                rw = load_audio_16k(rp)
+                roster_embs[alias] = embedder.embed_crop(rw) if hasattr(embedder, "embed_crop") else {"r34": embedder.embed(rw)}
+            speaker_map = match_clusters_to_roster(embs, global_ids, crop_durs, roster_embs)
 
     del embedder
     gc.collect()

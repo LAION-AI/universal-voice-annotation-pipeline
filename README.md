@@ -57,11 +57,12 @@ Why split the work like this instead of relying on one monolithic model?
    - **Background speech preservation:** Unmatched muffled street crowds or background chatter stay intact on the `background_speech` track (`BG_SPK_*`).
    - **Reconciled relationships:** Every directed edge (`E_a -> E_b`) is rewired onto canonical track node IDs (`SPK_T*`, `VB_*`, `SFX_*`, `MUS_*`, `BG_SPK_*`) and inline generic tags (`S1`, `voice(S2)`) inside `relationship_caption` are atomically rewritten to the global speaker names (e.g. `Detective Lena`, `Speaker 4`).
 
-> **See a complete 8-speaker overlapping audio-drama multi-track output right now:**  
-> [`examples/unified_multitrack_example.txt`](examples/unified_multitrack_example.txt) · [`examples/unified_multitrack_example.json`](examples/unified_multitrack_example.json) · reproducible via `python scripts/demo_reconcile_scene_graph.py`
+> **See complete multi-track outputs right now:**  
+> - **Live GPU output on real [`examples/meeting-4.flac`](examples/meeting-4.flac) (`EARS + C4 + --roster + laion/acoustic-scene-graph`):** [`examples/meeting-4_live_multitrack.txt`](examples/meeting-4_live_multitrack.txt) · [`examples/meeting-4_live_multitrack.json`](examples/meeting-4_live_multitrack.json)  
+> - **8-speaker overlapping audio-drama schema walkthrough (runnable on CPU in < 1 s via `python scripts/demo_reconcile_scene_graph.py`):** [`examples/unified_multitrack_example.txt`](examples/unified_multitrack_example.txt) · [`examples/unified_multitrack_example.json`](examples/unified_multitrack_example.json)
 >
-> **Want every formula, temperature, threshold, and pinned model revision?**  
-> Read the complete reproducibility guide: [**`docs/v2-pipeline-guide.md`**](docs/v2-pipeline-guide.md)
+> **Want every formula, temperature, threshold, and live validation finding?**  
+> Read [**`docs/v2-pipeline-guide.md`**](docs/v2-pipeline-guide.md) and [**`docs/e2e-validation-and-insights.md`**](docs/e2e-validation-and-insights.md) *(8 real-world audio scenarios, 11 bugs found & fixed, honest listening audit)*.
 
 ---
 
@@ -204,7 +205,9 @@ python3 -m venv .venv-moss
 | [**`docs/vllm-fp8-throughput-guide.md`**](docs/vllm-fp8-throughput-guide.md) | **⚡ 30×–37× Faster High-Throughput Serving (`vLLM 0.33 FP8 + MTP2`):** surgical 24-matrix DoRA→FP8 merge, FlashInfer FP32 Mamba-SSU + ReplaySSM, continuous batching (`40–50× RT` on 1× H100), NVMe cache engineering & full parity benchmarks |
 | [**`docs/v2-pipeline-guide.md`**](docs/v2-pipeline-guide.md) | **Complete 5-Stage Reproducibility Manual:** `DoRA-128 v3` decoding (`T=0.4, top_p=0.92`), EARS-Medium gating, PyAnnote 3.1 / DoRA-split boundaries, Round-4 `C4` clustering, **Stage 5 `laion/acoustic-scene-graph` & multi-track overlap reconciliation schema** |
 | [**`docs/benchmarks-and-evaluations.md`**](docs/benchmarks-and-evaluations.md) | **Full Transparent Benchmarks:** `DoRA-128 v3 vs v2` (OOD-48, Global-24-Lang, NVVSpeech), **`laion/acoustic-scene-graph` benchmarks**, all 14 neural speaker encoders, all 30+ clustering pipelines, Track 1 vs. Track 2 tables & negative ablations |
-| [**`examples/unified_multitrack_example.txt`**](examples/unified_multitrack_example.txt) · [**`.json`**](examples/unified_multitrack_example.json) | **8-Speaker Overlapping Audio-Drama Multi-Track Example:** complete reconciled output interleaving `SPK_T*`, `VB_*`, `SFX_*`, `MUS_*`, `BG_SPK_*` & directed relationships (runnable via [`scripts/demo_reconcile_scene_graph.py`](scripts/demo_reconcile_scene_graph.py)) |
+| [**`docs/e2e-validation-and-insights.md`**](docs/e2e-validation-and-insights.md) | **Rigorous Live GPU End-to-End Validation (8 Scenarios / 11 CLI Runs):** FLAC/WAV/MP3, 16–48 kHz mono/stereo, EN & DE, `K=0..8` edge cases, 11 bugs caught & fixed (`C4Embedder`, `K=1` guard, caption-bleed, `transformers 5.x`, temporal relation filter) & honest listening audit |
+| [**`examples/meeting-4_live_multitrack.txt`**](examples/meeting-4_live_multitrack.txt) · [**`.json`**](examples/meeting-4_live_multitrack.json) | **Real Live GPU Multi-Track Output (`examples/meeting-4.flac`):** live `EARS + C4 + --roster + laion/acoustic-scene-graph` output matching `Guest-B` across turns & relationships |
+| [**`examples/unified_multitrack_example.txt`**](examples/unified_multitrack_example.txt) · [**`.json`**](examples/unified_multitrack_example.json) | **8-Speaker Overlapping Audio-Drama Schema Walkthrough:** synthetic complete multi-track fixture interleaving `SPK_T*`, `VB_*`, `SFX_*`, `MUS_*`, `BG_SPK_*` & directed relationships (runnable via [`scripts/demo_reconcile_scene_graph.py`](scripts/demo_reconcile_scene_graph.py)) |
 | [**`docs/speaker-verification.md`**](docs/speaker-verification.md) | Legacy v1 320-conversation enrollment verification study, AS-Norm/QMF calibration & AMI meeting check |
 | [**`docs/components.md`**](docs/components.md) · [**`docs/operation.md`**](docs/operation.md) · [**`docs/benchmark.md`**](docs/benchmark.md) | Legacy v1 model revisions, multi-GPU worker batching/resumability & GH200 throughput measurements |
 

@@ -645,35 +645,67 @@
       "end_s": 4.75,
       "description": "Controlled steady exhalation sigh",
       "speaker_id": 1,
-      "speaker": "Detective Lena"
+      "speaker": "Detective Lena",
+      "node_id": "VB_000",
+      "track": "vocal_burst",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [],
+      "turn_idx": 0
     },
     {
       "start_s": 12.15,
       "end_s": 12.75,
       "description": "Short nervous chuckle",
       "speaker_id": 3,
-      "speaker": "Speaker 3"
+      "speaker": "Speaker 3",
+      "node_id": "VB_001",
+      "track": "vocal_burst",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [],
+      "turn_idx": 2
     },
     {
       "start_s": 14.55,
       "end_s": 15.1,
       "description": "Sharp startled gasp",
       "speaker_id": 4,
-      "speaker": "Speaker 4"
+      "speaker": "Speaker 4",
+      "node_id": "VB_002",
+      "track": "vocal_burst",
+      "acoustic_regime": "close",
+      "motion": "stationary",
+      "asg_matched_event_ids": [
+        "E8"
+      ],
+      "turn_idx": 3
     },
     {
       "start_s": 26.55,
       "end_s": 27.35,
       "description": "Quiet trembling sob",
       "speaker_id": 6,
-      "speaker": "Speaker 6"
+      "speaker": "Speaker 6",
+      "node_id": "VB_003",
+      "track": "vocal_burst",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [],
+      "turn_idx": 5
     },
     {
       "start_s": 33.25,
       "end_s": 33.75,
       "description": "Dry throat-clearing cough",
       "speaker_id": 8,
-      "speaker": "Speaker 8"
+      "speaker": "Speaker 8",
+      "node_id": "VB_004",
+      "track": "vocal_burst",
+      "acoustic_regime": "room",
+      "motion": "stationary",
+      "asg_matched_event_ids": [],
+      "turn_idx": 7
     }
   ],
   "words": [
@@ -2012,6 +2044,8 @@
         0.6,
         4.05
       ],
+      "temporal_relation": "overlapping",
+      "gap_s": 0.0,
       "relative_loudness": -2,
       "relationship_caption": "Steady window rain stays softly in the background beneath Detective Lena.",
       "raw_relationship_caption": "Steady window rain stays softly in the background beneath voice(S2).",
@@ -2034,6 +2068,8 @@
         5.5,
         8.75
       ],
+      "temporal_relation": "overlapping",
+      "gap_s": 0.0,
       "relative_loudness": -1,
       "relationship_caption": "The non-diegetic cello pulse swells softly underneath Marcus's hushed warning.",
       "raw_relationship_caption": "The non-diegetic cello pulse swells softly underneath S1's hushed warning.",
@@ -2056,6 +2092,8 @@
         10.3,
         12.0
       ],
+      "temporal_relation": "overlapping",
+      "gap_s": 0.0,
       "relative_loudness": 2,
       "relationship_caption": "The loud slamming door directly startles Speaker 3 into calling out across the room.",
       "raw_relationship_caption": "The loud slamming door directly startles S3 into calling out across the room.",
@@ -2078,6 +2116,8 @@
         14.55,
         15.1
       ],
+      "temporal_relation": "overlapping",
+      "gap_s": 0.0,
       "relative_loudness": 2,
       "relationship_caption": "The close shattering glass immediately triggers the startled gasp.",
       "raw_relationship_caption": "The close shattering glass immediately triggers the startled gasp.",
@@ -2100,6 +2140,8 @@
         15.2,
         17.05
       ],
+      "temporal_relation": "sequential",
+      "gap_s": 0.55,
       "relative_loudness": 1,
       "relationship_caption": "The shattering glass precedes and causes Speaker 4's panicked warning.",
       "raw_relationship_caption": "The shattering glass precedes and causes S3's panicked warning.",
@@ -2122,6 +2164,8 @@
         15.2,
         17.05
       ],
+      "temporal_relation": "sequential",
+      "gap_s": 3.2,
       "relative_loudness": 0,
       "relationship_caption": "Speaker 3's nervous question is followed by Speaker 4's alarmed cry after the crash.",
       "raw_relationship_caption": "S3's nervous question is followed by S3's alarmed cry after the crash.",
@@ -2144,6 +2188,8 @@
         21.5,
         24.2
       ],
+      "temporal_relation": "sequential",
+      "gap_s": 0.05,
       "relative_loudness": 1,
       "relationship_caption": "Following Speaker 5's distant command, hurried footsteps recede down the corridor.",
       "raw_relationship_caption": "Following S4's distant command, hurried footsteps recede down the corridor.",
@@ -2166,6 +2212,8 @@
         28.4,
         30.95
       ],
+      "temporal_relation": "overlapping",
+      "gap_s": 0.0,
       "relative_loudness": -1,
       "relationship_caption": "Approaching exterior sirens rise in the distance while Speaker 7 reports over the radio.",
       "raw_relationship_caption": "Approaching exterior sirens rise in the distance while S6 reports over the radio.",
@@ -2188,6 +2236,8 @@
         31.6,
         32.95
       ],
+      "temporal_relation": "overlapping",
+      "gap_s": 0.0,
       "relative_loudness": 2,
       "relationship_caption": "The approaching sirens overpower muffled crowd shouts outside on the street.",
       "raw_relationship_caption": "The approaching sirens overpower muffled crowd shouts outside on the street.",
@@ -2210,6 +2260,8 @@
         0.0,
         44.8
       ],
+      "temporal_relation": "overlapping",
+      "gap_s": 0.0,
       "relative_loudness": 2,
       "relationship_caption": "Detective Lena speaks clearly in the foreground over the continuing rain.",
       "raw_relationship_caption": "voice(S2) speaks clearly in the foreground over the continuing rain.",
@@ -2231,6 +2283,7 @@
     "n_music": 1,
     "n_relations_raw": 10,
     "n_relations_reconciled": 10,
+    "n_relations_filtered_temporal_mismatch": 0,
     "asg_speaker_mapping": {
       "S2": "Detective Lena",
       "S1": "Marcus",

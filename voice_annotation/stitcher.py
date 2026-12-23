@@ -25,7 +25,7 @@ import numpy as np
 from sklearn.cluster import KMeans
 
 SR = 16000
-TURN_HDR_RE = re.compile(r"^Speaker\s+(\d+)\s*<(\d+(?:\.\d+)?)[–\-](\d+(?:\.\d+)?)>", re.M)
+TURN_HDR_RE = re.compile(r"^Speaker\s+(\d+)(?:\s*\([^)]*\))?\s*<(\d+(?:\.\d+)?)[–\-](\d+(?:\.\d+)?)>", re.M)
 
 
 def _l2_norm(x: np.ndarray) -> np.ndarray:
@@ -148,13 +148,16 @@ def cluster_speakers_consensus_nme(
     """
     branches = sorted(embs.keys())
     n = len(starts)
-    if n <= 1:
+    if n == 0:
+        return np.zeros(0, dtype=int)
+    if n == 1 or not branches:
         return np.ones(n, dtype=int)
     if crop_durs is None:
         crop_durs = np.maximum(0.5, ends - starts)
 
     default_w = {"r34": 0.7, "r293": 1.2, "sim100": 1.3, "w2v": 1.8, "titanet": 1.0, "ecapa": 0.5}
     weights = [float((branch_weights or {}).get(b, default_w.get(b, 1.0))) for b in branches]
+    wsum = float(sum(weights))
 
     # Exact Cannot-Link matrix: overlapping turns (>= 0.15s) cannot share a speaker ID
     cl_mat = np.zeros((n, n), dtype=bool)
@@ -162,6 +165,43 @@ def cluster_speakers_consensus_nme(
         for j in range(i + 1, n):
             if min(float(ends[i]), float(ends[j])) - max(float(starts[i]), float(starts[j])) >= 0.15:
                 cl_mat[i, j] = cl_mat[j, i] = True
+
+    if n == 2:
+        R = {b: _l2_norm(embs[b].astype(np.float64)) for b in branches}
+        raw_sim = sum((w / wsum) * float(R[b][0] @ R[b][1]) for b, w in zip(branches, weights))
+        if cl_mat[0, 1] or raw_sim < 0.35:
+            order = np.argsort(starts)
+            out = np.zeros(2, dtype=int)
+            out[order[0]] = 1
+            out[order[1]] = 2
+            return out
+        return np.ones(2, dtype=int)
+
+    if n == 3:
+        R = {b: _l2_norm(embs[b].astype(np.float64)) for b in branches}
+        S_r = sum((w / wsum) * (R[b] @ R[b].T) for b, w in zip(branches, weights))
+        # Evaluate all 5 set partitions of 3 items respecting Cannot-Link
+        partitions = [[0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1], [0, 1, 2]]
+        best_sc, best_p = -1e9, [0, 1, 2]
+        for part in partitions:
+            p_arr = np.asarray(part, dtype=int)
+            cl_viol = any(cl_mat[i, j] and p_arr[i] == p_arr[j] for i in range(3) for j in range(i + 1, 3))
+            if cl_viol:
+                continue
+            sc = 0.0
+            for i in range(3):
+                for j in range(i + 1, 3):
+                    sc += (float(S_r[i, j]) - 0.35) if p_arr[i] == p_arr[j] else (0.35 - float(S_r[i, j]))
+            if sc > best_sc:
+                best_sc, best_p = sc, part
+        remap: Dict[int, int] = {}
+        out = np.zeros(3, dtype=int)
+        for i in np.argsort(starts):
+            c = int(best_p[i])
+            if c not in remap:
+                remap[c] = len(remap) + 1
+            out[i] = remap[c]
+        return out
 
     # Build multi-view co-association consensus matrix
     views = [
@@ -306,7 +346,9 @@ def cluster_speakers_loobic_consensus(
     """
     branches = sorted(embs.keys())
     n = len(starts)
-    if n <= 3:
+    if n == 0:
+        return np.zeros(0, dtype=int)
+    if n <= 3 or not branches:
         return cluster_speakers_consensus_nme(embs, starts, ends, crop_durs, branch_weights)
     if crop_durs is None:
         crop_durs = np.maximum(0.5, ends - starts)
@@ -326,9 +368,48 @@ def cluster_speakers_loobic_consensus(
             if min(float(ends[i]), float(ends[j])) - max(float(starts[i]), float(starts[j])) >= 0.15:
                 cl_mat[i, j] = cl_mat[j, i] = True
 
+    R_map = {b: _l2_norm(embs[b].astype(np.float64)) for b in branches}
     U_map = {b: _center_whiten_norm(embs[b], center=True) for b in branches}
     S_main = sum((w / wsum) * (U_map[b] @ U_map[b].T) for b, w in zip(branches, weights))
     S_main = 0.5 * (S_main + S_main.T)
+
+    # Single-speaker (K=1) safeguard BEFORE mean-centering can destroy a solo speaker's identity:
+    # Only triggers when ZERO overlap Cannot-Link conflicts exist AND uncentered embeddings form one
+    # cohesive hyperspherical cluster whose 2-way split has high inter-centroid cosine and no LOO gain.
+    if not np.any(cl_mat):
+        S_raw = sum((w / wsum) * (R_map[b] @ R_map[b].T) for b, w in zip(branches, weights))
+        tri_raw = S_raw[np.triu_indices(n, 1)]
+        p10_raw = float(np.percentile(tri_raw, 10))
+        if p10_raw >= 0.25:
+            _, s_vecs = np.linalg.eigh(S_main.astype(np.float64))
+            lbl2 = (s_vecs[:, -1] >= 0.0).astype(int)
+            if len(set(lbl2.tolist())) == 2:
+                m0, m1 = np.where(lbl2 == 0)[0], np.where(lbl2 == 1)[0]
+                c2_raw = sum(
+                    (w / wsum)
+                    * float(
+                        _l2_norm(R_map[b][m0].mean(axis=0, keepdims=True))[0]
+                        @ _l2_norm(R_map[b][m1].mean(axis=0, keepdims=True))[0]
+                    )
+                    for b, w in zip(branches, weights)
+                )
+                loo1_raw = sum(
+                    (w / wsum) * float(np.sum(R_map[b] * _l2_norm(R_map[b].sum(axis=0)[None, :] - R_map[b])))
+                    for b, w in zip(branches, weights)
+                )
+                loo2_raw = 0.0
+                for m_sub in (m0, m1):
+                    if len(m_sub) >= 2:
+                        loo2_raw += sum(
+                            (w / wsum)
+                            * float(np.sum(R_map[b][m_sub] * _l2_norm(R_map[b][m_sub].sum(axis=0)[None, :] - R_map[b][m_sub])))
+                            for b, w in zip(branches, weights)
+                        )
+                if c2_raw >= 0.60 and loo1_raw >= loo2_raw - 0.10:
+                    return np.ones(n, dtype=int)
+            else:
+                return np.ones(n, dtype=int)
+
     S_main_cl = S_main.copy()
     S_main_cl[cl_mat] = -1.0
     np.fill_diagonal(S_main_cl, 1.0)
@@ -417,6 +498,11 @@ def cluster_speakers_loobic_consensus(
 
     best_obj, best_lbl = -1e9, None
     hi_k = min(k_max, n - 1)
+    # On short clips (N < 24 turns), disable the long-recording singleton reward and guard repulsion
+    # with uncentered cosine so 2–4 speaker clips do not shatter into N-1 fake singletons while
+    # leaving long recordings (N >= 24, e.g. LongDiarBench-30m) 100% bit-for-bit unchanged.
+    short_clip = n < 24
+    eff_sing_val = 0.0 if short_clip else sing_val
     for k in range(2, hi_k + 1):
         V = _l2_norm(evecs[:, :k])
         lbl = _polish(KMeans(n_clusters=k, n_init=12, random_state=42).fit_predict(V).astype(int))
@@ -427,25 +513,35 @@ def cluster_speakers_loobic_consensus(
         n_cl = sum(int(cl_mat[np.ix_(m, m)].sum()) // 2 for m in members if len(m) >= 2)
         loo_ns = 0.0
         protos = {}
+        protos_raw = {}
         for b, w in zip(branches, weights):
             U = U_map[b]
+            R = R_map[b]
             p_list = []
+            pr_list = []
             for m in members:
                 p_list.append(_l2_norm(U[m].mean(axis=0, keepdims=True))[0])
+                if short_clip:
+                    pr_list.append(_l2_norm(R[m].mean(axis=0, keepdims=True))[0])
                 if len(m) >= 2:
                     loo = _l2_norm(U[m].sum(axis=0)[None, :] - U[m])
                     loo_ns += (w / wsum) * float(np.sum(U[m] * loo))
             protos[b] = np.stack(p_list, axis=0)
+            if short_clip:
+                protos_raw[b] = np.stack(pr_list, axis=0)
         rep = 0.0
         if gamma_rep > 0.0 and keff > 1:
             P_sim = sum((w / wsum) * (protos[b] @ protos[b].T) for b, w in zip(branches, weights))
+            if short_clip:
+                P_sim_raw = sum((w / wsum) * (protos_raw[b] @ protos_raw[b].T) for b, w in zip(branches, weights))
+                P_sim = np.maximum(P_sim, P_sim_raw)
             np.fill_diagonal(P_sim, -1.0)
             for a in range(keff):
                 for b_i in range(a + 1, keff):
                     if np.any(cl_mat[np.ix_(members[a], members[b_i])]):
                         P_sim[a, b_i] = P_sim[b_i, a] = -1.0
             rep = float(np.sum(np.maximum(0.0, P_sim.max(axis=1) - tau_rep)))
-        obj = loo_ns + sing_val * n_sing - pen_k * keff - gamma_rep * rep - 3.0 * n_cl
+        obj = loo_ns + eff_sing_val * n_sing - pen_k * keff - gamma_rep * rep - 3.0 * n_cl
         if obj > best_obj:
             best_obj, best_lbl = obj, lbl
 
@@ -624,21 +720,32 @@ class C4Embedder:
         w2v = W2VBert_Adapter_MFA(**settings["model_args"])
         kw = dict(settings["dataset_args"]["w2vbert_args"], model_name=bert_model, download_dir=str(self.models_dir))
         if kw.get("model_config_file"):
-            kw["model_config_file"] = str(w2v_dir / Path(kw["model_config_file"]).name)
-        w2v.frontend = W2VBertFrontend(**kw)
+            cand_bert_cfg = Path(bert_model) / "config.json" if Path(bert_model).is_dir() else None
+            cand_w2v_cfg = w2v_dir / Path(kw["model_config_file"]).name
+            if cand_bert_cfg is not None and cand_bert_cfg.is_file():
+                kw["model_config_file"] = str(cand_bert_cfg)
+            elif cand_w2v_cfg.is_file():
+                kw["model_config_file"] = str(cand_w2v_cfg)
+            else:
+                kw["model_config_file"] = None
+        w2v.add_module("frontend", W2VBertFrontend(**kw, sample_rate=SR))
         ckpt = torch.load(w2v_dir / "avg_model.pt", map_location="cpu", weights_only=False)
-        w2v.load_state_dict(ckpt, strict=False)
+        state = ckpt.get("state_dict", ckpt) if isinstance(ckpt, dict) else ckpt
+        missing, unexpected = w2v.load_state_dict(state, strict=False)
+        bad_keys = [k for k in (missing + unexpected) if "projection" not in k]
+        if bad_keys:
+            raise RuntimeError(f"WeSpeaker W2V-BERT checkpoint key mismatch: {bad_keys[:8]}")
         self.w2v = w2v.to(device).eval().requires_grad_(False)
 
         # 3 & 4. IDRnD ReDimNet-B6 + multilingual ReDimNet-M (vb2+vox2+cnc)
         self.redim_b6 = (
-            torch.hub.load("IDRnD/ReDimNet", "ReDimNet", model_name="b6", train_type="ft_lm", dataset="vox2")
+            torch.hub.load("IDRnD/ReDimNet", "ReDimNet", model_name="b6", train_type="ft_lm", dataset="vox2", trust_repo=True)
             .to(device)
             .eval()
             .requires_grad_(False)
         )
         self.redim_m_vb2 = (
-            torch.hub.load("IDRnD/ReDimNet", "ReDimNet", model_name="M", train_type="ft_mix", dataset="vb2+vox2+cnc")
+            torch.hub.load("IDRnD/ReDimNet", "ReDimNet", model_name="M", train_type="ft_mix", dataset="vb2+vox2+cnc", trust_repo=True)
             .to(device)
             .eval()
             .requires_grad_(False)
@@ -661,8 +768,10 @@ class C4Embedder:
         f = self._fbank(crop)
         e_sim = self.sim100.run(None, {self.sim100_in: f})[0].reshape(-1).astype(np.float32)
         wav_t = torch.from_numpy(crop.astype(np.float32))[None].to(self.device)
+        wav_len = torch.tensor([len(crop)], dtype=torch.long, device=self.device)
         with torch.inference_mode():
-            w_out = self.w2v(wav_t)
+            feats, _ = self.w2v.frontend(wav_t, wav_len)
+            w_out = self.w2v(feats)
             if isinstance(w_out, (tuple, list)):
                 w_out = w_out[-1]
             e_w2v = w_out.float().cpu().numpy().reshape(-1).astype(np.float32)

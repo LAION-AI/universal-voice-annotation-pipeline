@@ -26,7 +26,7 @@ from .stitcher import C4_WEIGHTS, SR, _l2_norm
 
 WORD_TS_RE = re.compile(r"([^\s<>]+)<(\d+(?:\.\d+)?)[\u2013\-](\d+(?:\.\d+)?)>")
 SEG_CAP_RE = re.compile(r"\[SEGMENT CAPTION:[^\]]*\]")
-TURN_HDR_RE = re.compile(r"^Speaker\s+(\d+)\s*<(\d+(?:\.\d+)?)[\u2013\-](\d+(?:\.\d+)?)>", re.M)
+TURN_HDR_RE = re.compile(r"^Speaker\s+(\d+)(?:\s*\([^)]*\))?\s*<(\d+(?:\.\d+)?)[\u2013\-](\d+(?:\.\d+)?)>", re.M)
 
 
 def compute_pred_sole_spans(turns: List[dict]) -> List[dict]:
@@ -84,7 +84,10 @@ def run_pyannote_segmentation(
     from pyannote.audio import Pipeline
 
     tok = hf_token or os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACE_TOKEN")
-    pipe = Pipeline.from_pretrained("pyannote/speaker-diarization-3.1", use_auth_token=tok)
+    try:
+        pipe = Pipeline.from_pretrained("pyannote/speaker-diarization-3.1", token=tok)
+    except TypeError:
+        pipe = Pipeline.from_pretrained("pyannote/speaker-diarization-3.1", use_auth_token=tok)
     pipe.to(torch.device(device))
     diar = pipe(str(audio_path))
     segs = []
@@ -96,6 +99,8 @@ def run_pyannote_segmentation(
 
 
 def _embed_turns(turns: List[dict], wav16: np.ndarray, embedder) -> Tuple[Dict[str, np.ndarray], np.ndarray]:
+    if not turns:
+        return {}, np.zeros(0, dtype=np.float32)
     if hasattr(embedder, "embed_crop"):
         ebuf: Dict[str, List[np.ndarray]] = {}
         durs: List[float] = []
@@ -206,6 +211,8 @@ def build_pyannote_turns(
         else:
             merged.append({"start_s": st, "end_s": en, "local_spk": sp})
     turns = [t for t in compute_pred_sole_spans(merged) if t["sole_dur_s"] >= min_sole_s]
+    if not turns:
+        return [], {}, np.zeros(0, dtype=np.float32)
     embs, _ = _embed_turns(turns, wav16, embedder)
     return _consolidate_adjacent(turns, embs, wav16, embedder, gap_thr=1.20, cos_thr=cos_merge_thr, max_span_s=16.0)
 
@@ -215,7 +222,8 @@ def extract_dora_atomic_phrases(chunk: dict, pause_thr: float = 0.70, min_dur: f
     markers and word-timestamp pauses (`>= pause_thr`), with zero external VAD."""
     pred = chunk.get("prediction", "")
     off = float(chunk.get("chunk_start_s", 0.0))
-    cdur = float(chunk.get("audio_s", 45.0))
+    end_hint = float(chunk.get("chunk_end_s", 0.0))
+    cdur = float(chunk.get("audio_s") or (max(0.0, end_hint - off) if end_hint > off else 45.0))
     headers = list(TURN_HDR_RE.finditer(pred))
     phrases: List[dict] = []
     for hi, hm in enumerate(headers):
@@ -259,5 +267,7 @@ def build_dora_split_turns(
         raw_phrases.extend(extract_dora_atomic_phrases(ch, pause_thr=pause_thr, min_dur=min_dur))
     raw_phrases.sort(key=lambda x: (x["start_s"], x["end_s"]))
     turns = [t for t in compute_pred_sole_spans(raw_phrases) if t["sole_dur_s"] >= min_sole_s]
+    if not turns:
+        return [], {}, np.zeros(0, dtype=np.float32)
     embs, _ = _embed_turns(turns, wav16, embedder)
     return _consolidate_adjacent(turns, embs, wav16, embedder, gap_thr=1.50, cos_thr=cos_merge_thr, max_span_s=16.0)

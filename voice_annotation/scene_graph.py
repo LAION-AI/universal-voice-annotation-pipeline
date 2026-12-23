@@ -59,6 +59,22 @@ HUMAN_VOCAL_SFX_RE = re.compile(
     re.I,
 )
 
+# Phrases inside an ASG `relationship_caption` that explicitly assert temporal simultaneity/overlap.
+# Used by Pass 3 temporal-consistency validation to filter rare ASG hallucinated overlap edges
+# when reconciled source and target spans are separated by > `max_overlap_claim_gap_s`.
+OVERLAP_CLAIM_RE = re.compile(
+    r"\b(overlaps?\s+with|overlapping|briefly\s+overlaps?|partially\s+masks?|masks?|masking|"
+    r"simultaneously|at\s+the\s+same\s+time|plays?\s+underneath|continues?\s+underneath)\b",
+    re.I,
+)
+
+# Stale chunk-local event-ID boilerplate (`in E1`, `of E2`, `in Event A`) that ASG occasionally
+# emits inside prose relationship captions (chunk-local `E1..En` loses meaning after global merging).
+RAW_EVENT_REF_RE = re.compile(
+    r"\s+(?:in|of|from)\s+(?:E\d+|Event\s+[AB])\b|\s*\(\s*(?:E\d+|Event\s+[AB])\s*\)",
+    re.I,
+)
+
 # Standalone parsers matching `laion/acoustic-scene-graph` (`pipeline_tac.py`)
 _ASG_EV_RE = re.compile(
     r"^(E\d+)\s+\[(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)\]\s+"
@@ -210,7 +226,7 @@ def build_asg_speech_turns(speech_annotation: Dict[str, Any]) -> List[Dict[str, 
         if e - s < 0.05:
             continue
         gid = int(t.get("speaker_id") or 0)
-        spk = f"S{gid}" if gid > 0 else "S1"
+        spk = f"S{gid}" if gid > 0 else "S0"
         txt = " ".join(str(t.get("text") or "").strip().split())
         turns_out.append({"start": round(s, 2), "end": round(e, 2), "speaker": spk, "text": txt})
     turns_out.sort(key=lambda x: (x["start"], x["end"]))
@@ -371,7 +387,7 @@ def run_acoustic_scene_graph(
     device: str = "cuda:0",
     endpoint: Optional[str] = None,
     api_key: Optional[str] = None,
-    max_new_tokens: int = 1536,
+    max_new_tokens: int = 2048,
     max_chunk_s: float = 45.0,
     target_chunk_s: float = 30.0,
 ) -> Dict[str, Any]:
@@ -381,8 +397,32 @@ def run_acoustic_scene_graph(
     globally stitched DoRA-128 v3 + C4 speakers instead of running built-in Whisper.
     """
     import importlib.util
+    import numpy as np
+    import soundfile as sf
     import torch
     from transformers import pipeline as hf_pipeline
+
+    # Digital-silence short-circuit: skip 9B inference on completely silent audio (< -100 dBFS peak)
+    # so the model cannot hallucinate ambient rumble/static hiss on zero-amplitude files.
+    try:
+        w_chk, sr_chk = sf.read(str(audio_path), dtype="float32", always_2d=False)
+        dur_chk = round(len(w_chk) / float(sr_chk), 2) if sr_chk else 0.0
+        if w_chk.size == 0 or float(np.max(np.abs(w_chk))) < 1e-5:
+            out_sil: Dict[str, Any] = {
+                "duration": dur_chk,
+                "mode": mode,
+                "events": [],
+                "speech_turns": list(speech_turns) if speech_turns is not None else [],
+                "text": "",
+                "raw_outputs": ["NONE"],
+                "relations": [],
+            }
+            if mode == "hierarchical":
+                out_sil["scene"] = ""
+                out_sil["speakers"] = []
+            return out_sil
+    except Exception:
+        pass
 
     if endpoint:
         # Load only `pipeline_tac.py` and use `.from_endpoint(...)` so remote serving never
@@ -410,13 +450,17 @@ def run_acoustic_scene_graph(
         eff_dev = device if use_cuda else "cpu"
         dtype = torch.bfloat16 if use_cuda else torch.float32
         model_kwargs: Dict[str, Any] = {"attn_implementation": "sdpa"} if use_cuda else {}
-        from transformers import AutoProcessor
+        from transformers import AutoConfig, AutoProcessor
 
+        cfg = AutoConfig.from_pretrained(model_id, trust_remote_code=True)
+        if _patch_moss_audio_config_compat() and isinstance(getattr(cfg, "audio_config", None), dict):
+            cfg = AutoConfig.from_pretrained(model_id, trust_remote_code=True)
         proc = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
         try:
             pipe = hf_pipeline(
                 task="timestamped-audio-captioning",
                 model=model_id,
+                config=cfg,
                 processor=proc,
                 trust_remote_code=True,
                 dtype=dtype,
@@ -426,9 +470,11 @@ def run_acoustic_scene_graph(
         except ImportError as exc:
             if "MossAudioEncoderConfig" not in str(exc) or not _patch_moss_audio_config_compat():
                 raise
+            cfg = AutoConfig.from_pretrained(model_id, trust_remote_code=True)
             pipe = hf_pipeline(
                 task="timestamped-audio-captioning",
                 model=model_id,
+                config=cfg,
                 processor=proc,
                 trust_remote_code=True,
                 dtype=dtype,
@@ -615,6 +661,8 @@ def reconcile_scene_graph_with_speech(
     speech_proximity_tol_s: float = 0.35,
     burst_dedup_iou: float = 0.25,
     burst_dedup_contain: float = 0.50,
+    filter_inconsistent_overlap_relations: bool = True,
+    max_overlap_claim_gap_s: float = 1.0,
     scene_graph_model: str = DEFAULT_SCENE_GRAPH_MODEL,
 ) -> Dict[str, Any]:
     """Fuse Stage 1–4 speech annotation with Stage 5 Acoustic Scene Graph into one unified structure.
@@ -713,6 +761,7 @@ def reconcile_scene_graph_with_speech(
     n_asg_sfx_deduped_to_burst = 0
     n_raw_asg_events = 0
     n_raw_asg_relations = 0
+    n_relations_filtered_temporal = 0
 
     # Per-turn & per-burst overlap-weighted spatial regime/motion accumulators
     turn_regime_votes: Dict[str, Counter] = defaultdict(Counter)
@@ -984,7 +1033,22 @@ def reconcile_scene_graph_with_speech(
                 dst_asg_spk,
                 dst_n.get("speaker"),
             )
+            rewritten = " ".join(RAW_EVENT_REF_RE.sub("", rewritten).split())
+            rewritten = re.sub(r"\s+([,.;:!?])", r"\1", rewritten)
             ld = _norm_loudness(rl.get("relative_loudness"))
+            ov_rel, _, _, gap_rel = _interval_metrics(
+                float(src_n["start_s"]),
+                float(src_n["end_s"]),
+                float(dst_n["start_s"]),
+                float(dst_n["end_s"]),
+            )
+            if (
+                filter_inconsistent_overlap_relations
+                and gap_rel > max_overlap_claim_gap_s
+                and OVERLAP_CLAIM_RE.search(rewritten)
+            ):
+                n_relations_filtered_temporal += 1
+                continue
 
             rec = {
                 "relation_id": f"R{len(reconciled_relations):03d}",
@@ -996,6 +1060,8 @@ def reconcile_scene_graph_with_speech(
                 "target_track": dst_n["track"],
                 "target_speaker": dst_n.get("speaker"),
                 "target_span": [dst_n["start_s"], dst_n["end_s"]],
+                "temporal_relation": "overlapping" if ov_rel > 0.0 else "sequential",
+                "gap_s": round(gap_rel, 3),
                 "relative_loudness": ld,
                 "relationship_caption": rewritten,
                 "raw_relationship_caption": raw_cap,
@@ -1049,6 +1115,7 @@ def reconcile_scene_graph_with_speech(
     )
     result["speakers"] = enriched_speakers
     result["turns"] = speech_nodes
+    result["events"] = burst_nodes
     result["tracks"] = {
         "speech": speech_nodes,
         "vocal_bursts": burst_nodes,
@@ -1072,11 +1139,13 @@ def reconcile_scene_graph_with_speech(
         "n_music": len(music_nodes),
         "n_relations_raw": n_raw_asg_relations,
         "n_relations_reconciled": len(reconciled_relations),
+        "n_relations_filtered_temporal_mismatch": n_relations_filtered_temporal,
         "asg_speaker_mapping": asg_spk_to_label,
     }
 
     if asg is not None:
-        result["inline_speech_only"] = result.get("inline", "")
+        if "inline_speech_only" not in result:
+            result["inline_speech_only"] = result.get("inline", "")
         result["inline"] = format_unified_multitrack_script(result, include_relations=True)
 
     return result
